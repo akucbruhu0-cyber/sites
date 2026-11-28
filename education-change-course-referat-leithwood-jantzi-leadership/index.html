@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מנהיגות מעצבת ומעורבות</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- The one canvas. map.js fills it; the camera moves it. #plane tilts it in 3D under the pointer (engine.js). -->
+  <div id="tilt"><div id="plane">
+    <div id="world" data-s="normal">
+      <svg id="wsvg" class="esvg"></svg>
+    </div>
+  </div></div>
+
+  <!-- Step 1 -->
+  <section id="title" class="ov mesh" data-s="on">
+    <div class="t-in">
+      <p class="eyebrow" id="t-journal"></p>
+      <h1 id="t-title"></h1>
+      <p class="t-authors" id="t-authors"></p>
+      <p class="t-meta"><span id="t-presenter"></span><span id="t-course"></span></p>
+    </div>
+  </section>
+
+  <!-- Steps 2 and 13 -->
+  <section id="cmd" class="ov mesh" data-s="pre">
+    <h2 class="c-head">שני מפקדים</h2>
+    <div class="c-panel grain" id="c-people">
+      <svg viewBox="0 0 800 420" aria-hidden="true">
+        <defs>
+          <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill: var(--ink)"/></marker>
+          <!-- one soldier, feet at 0,0: sd = as before, su = changed by the commander (forest, with a lift chevron) -->
+          <g id="sd"><rect class="sd-b" x="-25" y="-66" width="50" height="66" rx="25"/><circle class="sd-h" cy="-86" r="19"/><path class="sd-c" d="M-18.6 -90 A19 19 0 0 1 18.6 -90 Z"/></g>
+          <g id="sl"><rect class="su-b" x="-25" y="-66" width="50" height="66" rx="25"/><circle class="sd-h" cy="-86" r="19"/><path class="sd-c" d="M-18.6 -90 A19 19 0 0 1 18.6 -90 Z"/></g>
+          <g id="su"><rect class="su-b" x="-25" y="-66" width="50" height="66" rx="25"/><circle class="sd-h" cy="-86" r="19"/><path class="sd-c" d="M-18.6 -90 A19 19 0 0 1 18.6 -90 Z"/><path class="sd-up" d="M-11 -122 L0 -133 L11 -122"/></g>
+        </defs>
+        <ellipse class="ground" cx="400" cy="376" rx="372" ry="22"/>
+        <g class="troop">
+          <use href="#sd" transform="translate(150 240) scale(.8)"/><use href="#su" transform="translate(255 240) scale(.8)"/><use href="#su" transform="translate(360 240) scale(.8)"/>
+          <use href="#su" transform="translate(100 374) scale(1.05)"/><use href="#sd" transform="translate(205 374) scale(1.05)"/><use href="#su" transform="translate(310 374) scale(1.05)"/>
+        </g>
+        <g class="cmdr">
+          <rect class="cm-b" x="562" y="174" width="120" height="194" rx="60"/>
+          <path class="cm-belt" d="M562 296 H682"/><rect class="cm-buckle" x="608" y="288" width="28" height="16" rx="5"/>
+          <path class="cm-leg" d="M622 312 V368"/>
+          <path class="cm-rank" d="M586 232 l14 -12 l14 12 M586 252 l14 -12 l14 12"/>
+          <circle class="cm-h" cx="622" cy="130" r="42"/>
+          <ellipse class="cm-beret" cx="620" cy="94" rx="49" ry="17" transform="rotate(-6 620 94)"/>
+          <g class="cm-face"><circle cx="608" cy="134" r="3.6"/><circle cx="632" cy="134" r="3.6"/><path d="M608 149 Q 618 157 630 148"/></g>
+          <path class="cm-arm" d="M580 214 Q 536 218 496 238"/><circle class="cm-hand" cx="488" cy="241" r="17"/>
+        </g>
+        <path class="c-arrow" d="M466 232 C 444 218, 424 212, 398 212" />
+        <path class="c-arrow" d="M470 252 C 448 300, 420 332, 358 338" />
+      </svg>
+      <p class="c-cap"><b>מפקד א'</b> משנה את החיילים</p>
+    </div>
+    <div class="c-panel grain" id="c-org">
+      <svg viewBox="0 0 800 420" aria-hidden="true">
+        <ellipse class="ground" cx="560" cy="372" rx="230" ry="22"/>
+        <path class="org-line" d="M104 372 L90 396 M416 372 L430 396"/>
+        <rect class="org-frame" x="40" y="56" width="440" height="316" rx="36"/>
+        <path class="org-line" d="M260 150 V196 M125 196 H260 M125 196 V240 M260 196 V240"/>
+        <path class="org-ghostline" d="M260 196 H395 V240"/>
+        <rect class="org-ghost" x="340" y="240" width="110" height="90" rx="14"/>
+        <rect class="org-box" x="195" y="88" width="130" height="62" rx="14"/>
+        <rect class="org-box" x="70" y="240" width="110" height="90" rx="14"/>
+        <rect class="org-box" x="205" y="240" width="110" height="90" rx="14"/>
+        <path class="org-line" d="M325 119 H410 V146"/>
+        <g class="mini">
+          <use href="#sl" transform="translate(260 142) scale(.4)"/>
+          <use href="#sd" transform="translate(100 318) scale(.4)"/><use href="#sd" transform="translate(150 318) scale(.4)"/>
+          <use href="#sd" transform="translate(235 318) scale(.4)"/><use href="#sd" transform="translate(285 318) scale(.4)"/>
+        </g>
+        <g transform="rotate(-5 410 186)">
+          <rect class="org-box mv" x="355" y="140" width="110" height="90" rx="14"/>
+          <g class="mini"><use href="#sd" transform="translate(385 218) scale(.4)"/><use href="#sd" transform="translate(435 218) scale(.4)"/></g>
+        </g>
+        <g class="cmdr">
+          <rect class="cm-b" x="582" y="174" width="120" height="194" rx="60"/>
+          <path class="cm-belt" d="M582 296 H702"/><rect class="cm-buckle" x="628" y="288" width="28" height="16" rx="5"/>
+          <path class="cm-leg" d="M642 312 V368"/>
+          <path class="cm-rank" d="M606 226 l14 -12 l14 12 M606 246 l14 -12 l14 12 M606 266 l14 -12 l14 12"/>
+          <circle class="cm-h" cx="642" cy="130" r="42"/>
+          <ellipse class="cm-beret" cx="640" cy="94" rx="49" ry="17" transform="rotate(-6 640 94)"/>
+          <g class="cm-face"><circle cx="628" cy="134" r="3.6"/><circle cx="652" cy="134" r="3.6"/><path d="M630 149 Q 640 156 650 150"/></g>
+          <path class="cm-arm" d="M600 212 Q 548 200 498 194"/><circle class="cm-hand" cx="486" cy="192" r="17"/>
+        </g>
+      </svg>
+      <p class="c-cap"><b>מפקד ב'</b> משנה את הארגון</p>
+    </div>
+    <p class="c-q">מי הצליח יותר?</p>
+    <div class="c-end">
+      <p class="c-close">המנהל לא מעביר את התהליך, הוא הסיבה שהוא מצליח</p>
+      <p class="c-aside">(מורה נוגע בתלמידים, מנהל נוגע בארגון)</p>
+    </div>
+  </section>
+
+  <!-- Step 3 legend -->
+  <div id="legend" class="v chrome">
+    <span><i class="lg-bubble"></i>בועה היא קטגוריה</span>
+    <span><i class="lg-line"></i>קו הוא קשר</span>
+    <span><i class="lg-w"><b style="height:1.5px"></b><b style="height:3px"></b><b style="height:6px"></b></i>עובי חץ הוא עוצמה</span>
+  </div>
+
+  <!-- Step 12 -->
+  <section id="dilemma" class="v">
+    <svg viewBox="0 0 1920 1080" class="dl-lines" aria-hidden="true"><path d="M960 400 C 960 500, 1340 470, 1340 540"/><path d="M960 400 C 960 500, 580 470, 580 540"/></svg>
+    <div class="dl-root"><span class="eyebrow">דילמה ניהולית</span>איפה הייתם משקיעים?</div>
+    <div class="dl-opt" style="--x:1340px"><b>תוכנית מעורבות תלמידים</b><span>כדי שהתלמידים ירגישו חלק מבית הספר</span></div>
+    <div class="dl-opt" style="--x:580px"><b>מפגשי הורים בערב</b><span>כדי לרתום את ההורים</span></div>
+  </section>
+
+
+  <div class="frame-fade" aria-hidden="true"></div>
+
+  <!-- Chrome: teaching tag, progress, presenter panel -->
+  <div id="tag" class="chrome"><span class="eyebrow">המפה עושה עכשיו</span><b id="tag-t"></b></div>
+  <ol id="dots" class="chrome" aria-label="התקדמות"></ol>
+  <button id="fs" class="chrome" type="button" aria-label="מסך מלא" title="מסך מלא (F)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    <span>מסך מלא</span>
+  </button>
+  <aside id="panel" class="glass" hidden>
+    <p class="eyebrow" id="p-step"></p>
+    <p id="p-say"></p>
+    <ul id="p-notes"></ul>
+  </aside>
+</div>
+
+<script src="map.js"></script>
+<script src="steps.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
