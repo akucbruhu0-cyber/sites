@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הארמית המקראית | פלטפורמת לימוד אינטראקטיבית • פרופ' שמואל פסברג</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-canvas: #F9F7F2;
+      --bg-card: #FFFFFF;
+      --bg-parchment: #F2ECE1;
+      --bg-subtle: #F5F2EB;
+      --border-warm: #E4DEC9;
+      --border-strong: #CEC4A8;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --royal-blue: #1E3A8A;
+      --royal-blue-light: #EFF6FF;
+      --royal-blue-border: #BFDBFE;
+      --olive-green: #3F6212;
+      --olive-green-light: #F7FEE7;
+      --olive-green-border: #D9F99D;
+      --bronze-accent: #B45309;
+      --bronze-light: #FFFBEB;
+      --bronze-border: #FDE68A;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Heebo', 'Assistant', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    .aramaic-serif {
+      font-family: 'Frank Ruhl Libre', 'David Libre', 'David', 'Times New Roman', serif;
+      letter-spacing: 0.015em;
+    }
+
+    .phonetic-mono {
+      font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Menlo, monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Elevated Academic Card */
+    .academic-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px -4px rgba(24, 24, 27, 0.04), 0 1px 3px rgba(24, 24, 27, 0.02);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .academic-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -6px rgba(30, 58, 138, 0.08), 0 2px 6px rgba(24, 24, 27, 0.04);
+      border-color: var(--border-strong);
+    }
+
+    .parchment-box {
+      background-color: var(--bg-parchment);
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Active State Buttons */
+    .btn-royal-active {
+      background-color: var(--royal-blue) !important;
+      color: #FFFFFF !important;
+      border-color: var(--royal-blue) !important;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+    }
+
+    .btn-olive-active {
+      background-color: var(--olive-green) !important;
+      color: #FFFFFF !important;
+      border-color: var(--olive-green) !important;
+    }
+
+    /* Pulsing Hotspot Pin */
+    @keyframes pinPulse {
+      0% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(30, 58, 138, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0); }
+    }
+
+    .hotspot-pin {
+      animation: pinPulse 2s infinite;
+    }
+
+    /* Morphing Stage Transition */
+    @keyframes stageMorph {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .morph-transition {
+      animation: stageMorph 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F2ECE1; }
+    ::-webkit-scrollbar-thumb { background: #C8BFA8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #1E3A8A; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- =========================================================
+       TOP READING PROGRESS BAR & STICKY MINIMALIST HEADER
+       ========================================================= -->
+  <div class="fixed top-0 right-0 left-0 z-50 h-1 bg-[#E4DEC9]">
+    <div id="scroll-progress-line" class="h-full bg-[#1E3A8A] transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <header class="sticky top-1 z-40 backdrop-blur-md bg-[#F9F7F2]/90 border-b border-[#E4DEC9] px-4 lg:px-8 py-3 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand / Course Title -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold tracking-wider uppercase text-[#1E3A8A]">אוניברסיטת בר-אילן • לשון ובלשנות</span>
+            <span class="text-xs text-[#71717A]">•</span>
+            <span class="text-xs font-medium text-[#3F6212] bg-[#F7FEE7] border border-[#D9F99D] px-2 py-0.5 rounded-full">שיעור 1 • ארמית מקראית א'</span>
+          </div>
+          <h1 class="text-base md:text-lg font-bold text-[#18181B]">ארמית: סקירה היסטורית ודקדוק הארמית המקראית — פרופ' שמואל פסברג</h1>
+        </div>
+      </div>
+
+      <!-- Academic Mastery & 30-Minute Session Timer -->
+      <div class="flex items-center gap-4">
+        <!-- Mastery Meter -->
+        <div class="hidden sm:flex items-center gap-2.5 bg-white border border-[#E4DEC9] px-3.5 py-1.5 rounded-xl shadow-2xs">
+          <div class="text-xs text-[#52525B] font-medium">שליטה בפרקי המאמר:</div>
+          <div class="w-24 h-2 bg-[#F2ECE1] rounded-full overflow-hidden">
+            <div id="mastery-bar-fill" class="h-full bg-[#3F6212] transition-all duration-500" style="width: 15%;"></div>
+          </div>
+          <span id="mastery-pct-label" class="text-xs font-bold text-[#3F6212]">15%</span>
+        </div>
+
+        <!-- 30-Min Study Clock -->
+        <div class="flex items-center gap-2 bg-white border border-[#E4DEC9] px-3 py-1.5 rounded-xl shadow-2xs">
+          <svg class="w-4 h-4 text-[#1E3A8A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
+          </svg>
+          <span id="study-timer-text" class="phonetic-mono text-xs md:text-sm font-bold text-[#18181B]">30:00</span>
+          <button id="study-timer-btn" onclick="toggleStudyTimer()" class="text-xs px-2.5 py-1 rounded-lg bg-[#1E3A8A] text-white hover:bg-[#1D4ED8] transition font-medium cursor-pointer">
+            הפעל
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN LAPTOP WORKSPACE: FLOATING TOC RAIL + SCROLLYTELLING
+       ========================================================= -->
+  <div class="max-w-7xl mx-auto px-4 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- RIGHT SIDEBAR: STICKY FLOATING TABLE OF CONTENTS (3 COLS ON LAPTOP) -->
+    <aside class="lg:col-span-3 lg:sticky lg:top-20 space-y-4">
+      <div class="academic-card p-4">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-2.5 mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#52525B]">מפת מסלול הלימוד (30 דק')</h2>
+          <span class="text-xs font-semibold text-[#1E3A8A]" id="completed-chapters-count">0/6 הושלמו</span>
+        </div>
+
+        <nav class="space-y-1.5" id="toc-nav">
+          <a href="#chapter-1" data-chapter="1" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium transition bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE]">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#1E3A8A] text-white flex items-center justify-center text-xs font-bold">א</span>
+              <span>מבוא ותקופות הארמית</span>
+            </div>
+            <span class="text-xs opacity-75">3 דק'</span>
+          </a>
+
+          <a href="#chapter-2" data-chapter="2" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#F2ECE1] text-[#18181B] flex items-center justify-center text-xs font-bold">ב</span>
+              <span>הקורפוס, המסורה וכתיב/קרי</span>
+            </div>
+            <span class="text-xs opacity-75">5 דק'</span>
+          </a>
+
+          <a href="#chapter-3" data-chapter="3" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#F2ECE1] text-[#18181B] flex items-center justify-center text-xs font-bold">ג</span>
+              <span>כתיב, מעתקי הגאים ואנפוף</span>
+            </div>
+            <span class="text-xs opacity-75">6 דק'</span>
+          </a>
+
+          <a href="#chapter-4" data-chapter="4" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#F2ECE1] text-[#18181B] flex items-center justify-center text-xs font-bold">ד</span>
+              <span>תורת הצורות א': כינויים ושם</span>
+            </div>
+            <span class="text-xs opacity-75">6 דק'</span>
+          </a>
+
+          <a href="#chapter-5" data-chapter="5" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#F2ECE1] text-[#18181B] flex items-center justify-center text-xs font-bold">ה</span>
+              <span>תורת הצורות ב': הפועל והתחביר</span>
+            </div>
+            <span class="text-xs opacity-75">5 דק'</span>
+          </a>
+
+          <a href="#chapter-6" data-chapter="6" class="toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-[#F2ECE1] text-[#18181B] flex items-center justify-center text-xs font-bold">ו</span>
+              <span>אוצר המילים והשפעה על העברית</span>
+            </div>
+            <span class="text-xs opacity-75">5 דק'</span>
+          </a>
+        </nav>
+
+        <!-- Quick Jump to Interactive Tools -->
+        <div class="mt-4 pt-3 border-t border-[#E4DEC9] space-y-1.5">
+          <div class="text-xs font-bold text-[#52525B] mb-2">גישה מהירה למעבדות החיות:</div>
+          <a href="#artifacts-gallery" class="block text-xs py-1.5 px-2.5 rounded-lg bg-[#F5F2EB] hover:bg-[#E4DEC9]/60 text-[#18181B] transition font-medium">
+            🔍 גלריית הכתובות המקוריות מהמאמר
+          </a>
+          <a href="#verse-xray-lab" class="block text-xs py-1.5 px-2.5 rounded-lg bg-[#F5F2EB] hover:bg-[#E4DEC9]/60 text-[#18181B] transition font-medium">
+            🔬 מנתח פסוקים אינטראקטיבי (X-Ray)
+          </a>
+          <a href="#motion-player-lab" class="block text-xs py-1.5 px-2.5 rounded-lg bg-[#F5F2EB] hover:bg-[#E4DEC9]/60 text-[#18181B] transition font-medium">
+            🎬 נגני אנימציה מורפולוגיים (Play/Pause)
+          </a>
+        </div>
+      </div>
+
+      <!-- Professor's Dynamic Contextual Note -->
+      <div class="academic-card p-4 bg-[#FFFBEB] border-[#FDE68A]">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#B45309]"></span>
+          <span class="text-xs font-bold text-[#B45309]">הנחיית פרופ' שמואל פסברג</span>
+        </div>
+        <p id="sidebar-prof-note" class="text-xs text-[#18181B] leading-relaxed">
+          ברוך הבא! מיקדתי עבורך את החלק ההיסטורי למבוא תמציתי של 3 דקות, כדי שנקדיש את מלוא העומק האקדמי לפרק <strong>[ב] הארמית המקראית</strong> ולפרק <strong>[ג] השפעת הארמית על העברית</strong>. גלול מטה והתנסה במעבדות!
+        </p>
+      </div>
+    </aside>
+
+    <!-- =========================================================
+         CENTER SCROLLYTELLING STREAM (9 COLS ON LAPTOP)
+         ========================================================= -->
+    <main class="lg:col-span-9 space-y-12">
+
+      <!-- HERO BANNER WITH EDITORIAL ILLUSTRATION -->
+      <section class="academic-card overflow-hidden">
+        <div class="relative h-64 md:h-80 w-full overflow-hidden bg-[#18181B]">
+          <img src="./assets/hero_imperial_aramaic.jpg" alt="סופרי המינהל הפרסי כותבים ארמית ממלכתית" class="w-full h-full object-cover opacity-85 transition-transform duration-700 hover:scale-105" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#18181B] via-[#18181B]/45 to-transparent"></div>
+          <div class="absolute bottom-0 right-0 left-0 p-6 md:p-8 text-white">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-medium mb-3 border border-white/20">
+              <span>מאמר לקריאה שיעור 1 • עיבוד אינטראקטיבי מלא</span>
+            </div>
+            <h2 class="text-2xl md:text-4xl font-bold tracking-tight mb-2">הארמית המקראית בתוך רצף להגי הארמית</h2>
+            <p class="text-sm md:text-base text-white/90 max-w-2xl leading-relaxed">
+              מדרגת לשון של שבטים ארמיים בצפון סוריה ועד לשפת המינהל האימפריאלית של המזרח הקדום כולו, ספרי עזרא ודניאל, והשפעתה המכרעת על העברית המקראית.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 1: BRIEF INTRO & 5 PERIODS + AUTHENTIC INSCRIPTIONS
+           ========================================================= -->
+      <section id="chapter-1" data-chapter-section="1" class="reveal-section is-visible space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק א' • מבוא מתומצת</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">מקומה של הארמית וחלוקתה לתקופות (פיצמאייר 1966)</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 3 דקות</span>
+        </div>
+
+        <!-- Two-Column Intro Synthesis -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-7 academic-card p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#1E3A8A]">משפה שבטית ל-Lingua Franca של המזרח הקדום</h3>
+            <p class="text-sm text-[#18181B] leading-relaxed">
+              הארמית היא אחד משני הענפים הראשיים של <strong>השמית הצפון-מערבית</strong> (הענף המקביל הוא <strong>הכנענית</strong>, הכוללת את העברית והפיניקית). בעקבות התפשטותה בממלכות אשור ובבל, ובעיקר לאחר שהאימפריה הפרסית אימצה אותה כלשון המינהל הרשמית, הפכה הארמית לשפת התקשורת הבינלאומית (<em>Lingua Franca</em>) של המזרח התיכון כולו עד הכיבוש הערבי.
+            </p>
+            <div class="parchment-box p-3.5 text-xs space-y-1.5 text-[#52525B]">
+              <div><strong class="text-[#18181B]">עדויות חיצוניות קדומות:</strong> הארמים נזכרים בכתובת של פרעה אמנחתפ ג' (מאה י"ד לפסה"נ), בפפירוס אנסטזי ג' מימי מרנפתח (סוף מאה י"ג), ובכתובות תגלת פלאסר א' מלך אשור (1115–1077 לפסה"נ).</div>
+              <div><strong class="text-[#18181B]">השם "ארמית" לעומת "כשדית":</strong> השם "ארמית" מופיע כבר במקרא (מל"ב י"ח, כ"ו; דנ' ב', ד'; עז' ד', ז'). במאה ה-19 נהגו חוקרים לכנותה בטעות "כשדית" (<em>Chaldaeische</em>) על סמך דניאל ב', ד'.</div>
+            </div>
+          </div>
+
+          <!-- Interactive Family Tree Diagram -->
+          <div class="md:col-span-5 academic-card p-5 flex flex-col justify-between bg-[#F5F2EB]/60">
+            <div class="text-xs font-bold text-[#52525B] mb-2">תרשים גנאלוגי: הענף הצפון-מערבי</div>
+            <svg viewBox="0 0 360 175" class="w-full h-auto">
+              <path d="M180 34 L180 58 M180 58 L95 85 M180 58 L265 85" stroke="#1E3A8A" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+              <path d="M95 115 L55 142 M95 115 L135 142" stroke="#52525B" stroke-width="1.5" fill="none"/>
+              <path d="M265 115 L220 142 M265 115 L310 142" stroke="#3F6212" stroke-width="2" fill="none"/>
+              <rect x="105" y="6" width="150" height="28" rx="8" fill="#1E3A8A"/>
+              <text x="180" y="24" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">שמית צפון-מערבית</text>
+              <rect x="35" y="85" width="120" height="30" rx="8" fill="#FFFFFF" stroke="#CEC4A8"/>
+              <text x="95" y="104" text-anchor="middle" fill="#18181B" font-size="12" font-weight="bold">הענף הכנעני</text>
+              <rect x="205" y="85" width="120" height="30" rx="8" fill="#F7FEE7" stroke="#3F6212" stroke-width="1.5"/>
+              <text x="265" y="104" text-anchor="middle" fill="#3F6212" font-size="12" font-weight="bold">הענף הארמי</text>
+              <text x="55" y="160" text-anchor="middle" fill="#52525B" font-size="12">עברית</text>
+              <text x="135" y="160" text-anchor="middle" fill="#52525B" font-size="12">פיניקית</text>
+              <text x="220" y="160" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="bold">ארמית מקראית</text>
+              <text x="310" y="160" text-anchor="middle" fill="#3F6212" font-size="12">מזרח / מערב</text>
+            </svg>
+            <div class="text-xs text-[#52525B] mt-2 text-center">חלוקת פיצמאייר (1966) ל-5 שלבים החליפה את חלוקת רוזנטל (1939) ובאייאר (1986) ל-3 שלבים.</div>
+          </div>
+        </div>
+
+        <!-- Interactive 5-Period Stepper -->
+        <div class="academic-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold text-[#18181B]">ציר 5 התקופות של הארמית (לחץ על כל שלב להשוואה בלשנית):</h3>
+            <span class="text-xs text-[#1E3A8A] font-medium">הארמית המקראית שייכת לשלב 2 (הארמית הרשמית)</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
+            <button onclick="selectPeriodTab(0)" id="p-tab-0" class="p-2.5 rounded-xl border border-[#E4DEC9] bg-[#F5F2EB] text-right transition cursor-pointer">
+              <div class="text-xs font-bold">1. ארמית קדומה</div>
+              <div class="text-xs opacity-75">925–700 לפסה"נ</div>
+            </button>
+            <button onclick="selectPeriodTab(1)" id="p-tab-1" class="btn-royal-active p-2.5 rounded-xl border border-[#E4DEC9] text-right transition cursor-pointer">
+              <div class="text-xs font-bold">2. ארמית רשמית</div>
+              <div class="text-xs opacity-85">700–200 לפסה"נ • מקראית</div>
+            </button>
+            <button onclick="selectPeriodTab(2)" id="p-tab-2" class="p-2.5 rounded-xl border border-[#E4DEC9] bg-[#F5F2EB] text-right transition cursor-pointer">
+              <div class="text-xs font-bold">3. ארמית בינונית</div>
+              <div class="text-xs opacity-75">200 לפ' – 200 לסה"נ</div>
+            </button>
+            <button onclick="selectPeriodTab(3)" id="p-tab-3" class="p-2.5 rounded-xl border border-[#E4DEC9] bg-[#F5F2EB] text-right transition cursor-pointer">
+              <div class="text-xs font-bold">4. ארמית מאוחרת</div>
+              <div class="text-xs opacity-75">200–700 לסה"נ</div>
+            </button>
+            <button onclick="selectPeriodTab(4)" id="p-tab-4" class="p-2.5 rounded-xl border border-[#E4DEC9] bg-[#F5F2EB] text-right transition cursor-pointer col-span-2 sm:col-span-1">
+              <div class="text-xs font-bold">5. ארמית חדשה</div>
+              <div class="text-xs opacity-75">עד ימינו</div>
+            </button>
+          </div>
+
+          <div id="period-content-stage" class="parchment-box p-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- AUTHENTIC ARCHAEOLOGICAL FACSIMILES FROM THE ARTICLE WITH INTERACTIVE HOTSPOTS -->
+        <div id="artifacts-gallery" class="academic-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#B45309]">מוצגים ארכיאולוגיים מתוך המאמר</span>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B]">גלריית הפקסימיליות והמגילות המקוריות (עם נקודות לחיצה וזום)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchArtifact(0)" id="art-btn-0" class="btn-royal-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">1. כתובת ספירה (עמ' 80)</button>
+              <button onclick="switchArtifact(1)" id="art-btn-1" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">2. מגילת קומראן (עמ' 83)</button>
+              <button onclick="switchArtifact(2)" id="art-btn-2" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">3. מצבת בררכב (עמ' 105)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Image Viewport with Interactive Pins & Zoom -->
+            <div class="lg:col-span-7 relative rounded-xl overflow-hidden border border-[#CEC4A8] bg-[#F2ECE1] h-80 flex items-center justify-center">
+              <div id="artifact-zoom-wrapper" class="relative w-full h-full flex items-center justify-center transition-transform duration-300" style="transform: scale(1);">
+                <img id="artifact-img" src="./assets/sefire_inscription.jpg" alt="פקסימיליה מתוך המאמר" class="max-h-76 w-auto object-contain rounded shadow-sm" />
+                <!-- Hotspot Pins Container -->
+                <div id="artifact-hotspots" class="absolute inset-0 pointer-events-none"></div>
+              </div>
+              <!-- Zoom Controls Bar -->
+              <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-xs border border-[#E4DEC9] rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-sm text-xs">
+                <span class="text-[#52525B] font-medium">זום:</span>
+                <input id="artifact-zoom-slider" type="range" min="1" max="1.9" step="0.1" value="1" oninput="setArtifactZoom(this.value)" class="w-20 accent-[#1E3A8A] cursor-pointer" />
+                <button onclick="setArtifactZoom(1); document.getElementById('artifact-zoom-slider').value=1;" class="text-xs text-[#1E3A8A] font-semibold cursor-pointer">איפוס</button>
+              </div>
+            </div>
+
+            <!-- Hotspot Explanation Panel -->
+            <div class="lg:col-span-5 space-y-3">
+              <div class="text-xs font-bold text-[#1E3A8A]" id="artifact-title">פקסימיליה של כתובת ארמית מספירה (מאה ח' לפסה"נ)</div>
+              <p class="text-xs md:text-sm text-[#52525B] leading-relaxed" id="artifact-desc">
+                אחת הכתובות המרכזיות של הארמית הקדומה. לחץ על נקודות המוקד הכחולות שעל גבי הכתובת כדי לחשוף את המאפיינים הפונולוגיים והמורפולוגיים שלה!
+              </p>
+              <div id="hotspot-active-card" class="parchment-box p-4 space-y-1.5 border-r-4 border-r-[#1E3A8A]">
+                <div class="text-xs font-bold text-[#18181B]" id="hotspot-title">נקודה 1: השימוש באלפבית הפיניקי</div>
+                <p class="text-xs text-[#52525B] leading-relaxed" id="hotspot-body">
+                  מאחר שבכתב הפיניקי לא היו סימנים להגאים הפרוטו-שמיים ת', ד', ט', צ', הסופרים מסרו אותם באמצעות אותיות קרובות בצלילן: ש, ז, צ, ק.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 2: BIBLICAL ARAMAIC CORPUS, MASORAH & X-RAY LAB
+           ========================================================= -->
+      <section id="chapter-2" data-chapter-section="2" class="reveal-section space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק ב' • ליבת השיעור</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">הארמית המקראית: הקורפוס, המסורה ומנתח פסוקים חי (X-Ray)</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 5 דקות</span>
+        </div>
+
+        <!-- Editorial Banner for Babylon / Ezra & Daniel -->
+        <div class="academic-card overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 h-52 md:h-auto relative bg-[#18181B]">
+            <img src="./assets/babylon_daniel_court.jpg" alt="שער אישתר וחצר המלוכה בבבל" class="w-full h-full object-cover" />
+          </div>
+          <div class="md:col-span-7 p-6 space-y-3 flex flex-col justify-center">
+            <div class="text-xs font-bold text-[#B45309] uppercase tracking-wider">הקורפוס של הארמית המקראית ומועד חיבורה</div>
+            <h3 class="text-lg font-bold text-[#18181B]">אחידות ממלכתית מול פער של 300 שנה בין עזרא לדניאל</h3>
+            <p class="text-xs md:text-sm text-[#52525B] leading-relaxed">
+              הארמית המקראית נמנית על <strong>הארמית הרשמית</strong> ומשתקפת בה אחידות לשונית מרשימה, אף כי ניכרים הבדלים מעטים (בכינויים ובפועל) בין ספר <strong>עזרא</strong> לספר <strong>דניאל</strong> בשל כ-300 השנים המפרידות בין חיבורם.
+              לגבי מוצאה (מזרח מול מערב), <strong>י. קוטשר</strong> הצביע על שתי תופעות תחביריות מזרחיות מובהקות: <strong>(1) מקום המושא במשפט חופשי</strong>; <strong>(2) מילית המושא <span class="aramaic-serif text-base">יָת</span> נדירה לעומת <span class="aramaic-serif text-base">לְ-</span></strong>, וכן רמז שהניקוד עצמו משקף את הארמית המזרחית.
+            </p>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE VERSE X-RAY LAB ("X-RAY לפסוק") -->
+        <div id="verse-xray-lab" class="academic-card p-6 space-y-4 border-2 border-[#1E3A8A]/20">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE] text-xs font-bold">מעבדת X-Ray לפסוק</span>
+                <span class="text-xs text-[#52525B]">לחץ על כל מילה בפסוק לפיענוח בלשני מלא</span>
+              </div>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B] mt-1">ארבעת מוקדי הקורפוס הארמי במקרא תחת עדשת המיקרוסקופ</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="loadXrayVerse(0)" id="xray-v-0" class="btn-royal-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">1. ירמיהו י', י"א</button>
+              <button onclick="loadXrayVerse(1)" id="xray-v-1" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">2. בראשית ל"א, מ"ז</button>
+              <button onclick="loadXrayVerse(2)" id="xray-v-2" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">3. עזרא ה', ט'–י"א</button>
+              <button onclick="loadXrayVerse(3)" id="xray-v-3" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">4. דניאל ג', ג' / ה', י'</button>
+            </div>
+          </div>
+
+          <!-- Interactive Vocalized Words Container -->
+          <div class="parchment-box p-5">
+            <div class="text-xs text-[#52525B] mb-2 font-medium" id="xray-verse-ref">ירמיהו י', י"א (לחץ על כל תיבה מודגשת):</div>
+            <div id="xray-words-strip" class="flex flex-wrap items-center gap-2.5 py-2">
+              <!-- Words injected by JS -->
+            </div>
+            <div class="text-xs text-[#52525B] mt-3 pt-2 border-t border-[#E4DEC9]" id="xray-verse-translation"></div>
+          </div>
+
+          <!-- X-Ray Diagnostic Inspector Panel -->
+          <div id="xray-inspector" class="bg-white border border-[#E4DEC9] rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <!-- Populated by JS on word click -->
+          </div>
+        </div>
+
+        <!-- Masorah Paradox: Tiberian vs Babylonian & Kethib/Qere -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="academic-card p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1E3A8A]">הפרדוקס של המסורת הטברנית וכתיב מול קְרִי</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1E3A8A] font-medium">מסורת הקריאה</span>
+            </div>
+            <p class="text-xs md:text-sm text-[#52525B] leading-relaxed">
+              מצד אחד, הניקוד הטברני נועד לייצג גרפית את העברית ולכן השפיעה לעיתים הפונולוגיה העברית על הארמית (כגון <strong>הארכת תנועות בהפסק:</strong> <span class="aramaic-serif text-base font-bold text-[#18181B]">חָיִל</span> בעז' ד', כ"ג; <span class="aramaic-serif text-base font-bold text-[#18181B]">קֳדָמָי</span> בדנ' ג', ט"ו). מצד שני, בעלי המסורה הטברניים דיברו כנראה ארמית, ולכן ניקודם משקף הגייה ארמית מהימנה!
+            </p>
+            <div class="parchment-box p-3 text-xs space-y-1.5">
+              <div class="font-bold text-[#18181B]">סטיות בין מסורת הטקסט העיצורי (כתיב) למסורת הניקוד (קרי):</div>
+              <div class="flex items-center justify-between py-1 border-b border-[#E4DEC9]">
+                <span>עומדים: כתיב <strong class="aramaic-serif text-sm">קָאֱמִין</strong> (<span class="phonetic-mono">qā'ămin</span>)</span>
+                <span>⬅ קרי <strong class="aramaic-serif text-sm text-[#1E3A8A]">קָיְמִין</strong> (<span class="phonetic-mono">qāyᵉmin</span>)</span>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span>הכשדים: כתיב <strong class="aramaic-serif text-sm">כַּשְׂדָּיֵא</strong> (<span class="phonetic-mono">kasdāye</span>)</span>
+                <span>⬅ קרי <strong class="aramaic-serif text-sm text-[#1E3A8A]">כַּשְׂדָּאֵי</strong> (<span class="phonetic-mono">kasdā'e</span>)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="academic-card p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#3F6212]">המסורת הבבלית מול המסורת הטברנית</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-[#F7FEE7] text-[#3F6212] font-medium">השוואת מסורות</span>
+            </div>
+            <ul class="text-xs md:text-sm text-[#52525B] space-y-2 leading-relaxed list-disc list-inside">
+              <li><strong class="text-[#18181B]">השפעת אונקלוס:</strong> במסורת הבבלית מורגשת השפעת לשונו של תרגום אונקלוס על תצורת הפועל (כגון מדבר בעבר <span class="aramaic-serif text-base">כְּתַבִית</span>), בעוד <strong>המסורת הטברנית נקייה מדקדוקו של אונקלוס</strong>!</li>
+              <li><strong class="text-[#18181B]">תכונות פונולוגיות בבליות:</strong> תנועת <span class="phonetic-mono">a</span> (פתח) כנגד <span class="phonetic-mono">e</span> (סגול) טברני; מילית החיבור <span class="aramaic-serif text-base">וְ-</span> איננה נעתקת אל <span class="aramaic-serif text-base">וּ-</span> לפני אותיות בומ"ף; תנועת העתיד בכתבי-יד בבליים היא <span class="phonetic-mono">o</span> (<span class="aramaic-serif text-base">תִּכְתֹּב</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 3: ORTHOGRAPHY, PHONOLOGY & MOTION GRAPHICS PLAYER
+           ========================================================= -->
+      <section id="chapter-3" data-chapter-section="3" class="reveal-section space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק ג' • כתיב ותורת ההגה</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">מעתקי העיצורים, אנפוף, ונגן אנימציה לתהליכי התנועות</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 6 דקות</span>
+        </div>
+
+        <!-- BRILLIANT-STYLE LAB 1: INTERACTIVE SOUND-SHIFT & NASALIZATION SYNTHESIZER -->
+        <div class="academic-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">מעבדת פונולוגיה אינטראקטיבית</span>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B]">סינתיסייזר מעתקי העיצורים הפרוטו-שמיים והאנפוף</h3>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="toggleNasalLab()" id="nasal-lab-btn" class="text-xs px-3.5 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] font-bold hover:bg-[#FEF3C7] transition cursor-pointer">
+                ⚡ הפעל הדגמת אנפוף (מַדַּע ⬅ מַנְדַּע)
+              </button>
+            </div>
+          </div>
+
+          <!-- Sound Shift Matrix Selector -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <button onclick="selectPhonemeLab(0)" id="ph-btn-0" class="btn-royal-active p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*ṯ (ת')</div>
+              <div class="text-xs opacity-80">בין-שינית</div>
+            </button>
+            <button onclick="selectPhonemeLab(1)" id="ph-btn-1" class="bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*ḏ (ד')</div>
+              <div class="text-xs opacity-80">אין חילופי ד/ז!</div>
+            </button>
+            <button onclick="selectPhonemeLab(2)" id="ph-btn-2" class="bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*ṭ́ (ט')</div>
+              <div class="text-xs opacity-80">נחצית</div>
+            </button>
+            <button onclick="selectPhonemeLab(3)" id="ph-btn-3" class="bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*ṣ́ (צ')</div>
+              <div class="text-xs opacity-80">אַרְקָא / אַרְעָא</div>
+            </button>
+            <button onclick="selectPhonemeLab(4)" id="ph-btn-4" class="bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*ś (שׂ&gt;ס)</div>
+              <div class="text-xs opacity-80">סַתְרֵהּ</div>
+            </button>
+            <button onclick="selectPhonemeLab(5)" id="ph-btn-5" class="bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer">
+              <div class="phonetic-mono text-sm font-bold">*w- (&gt;י)</div>
+              <div class="text-xs opacity-80">יְתִב / יְהַב</div>
+            </button>
+          </div>
+
+          <div id="phoneme-lab-stage" class="parchment-box p-5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Collapsible Nasalization Live Shelf -->
+          <div id="nasal-lab-shelf" class="hidden bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-4 space-y-3 morph-transition">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-[#B45309]">תופעת האנפוף (Nasalization) – קו אופייני לארמית הרשמית והמקראית (נ' במקום דגש חזק):</div>
+              <span class="text-xs text-[#52525B]">השווה צורה דגושה מול צורה מאונפפת במקרא</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-white p-3 rounded-xl border border-[#FDE68A]">
+                <div class="text-xs text-[#71717A] line-through">*מַדַּע</div>
+                <div class="aramaic-serif text-xl font-bold text-[#B45309] mt-0.5">מַנְדַּע</div>
+                <div class="text-xs text-[#52525B]">דעת / מדע (דנ' ב', כ"א)</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-[#FDE68A]">
+                <div class="text-xs text-[#71717A] line-through">*תִּדַּע</div>
+                <div class="aramaic-serif text-xl font-bold text-[#B45309] mt-0.5">תִּנְדַּע</div>
+                <div class="text-xs text-[#52525B]">תדע (עזרא ד', ט"ו)</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-[#FDE68A]">
+                <div class="text-xs text-[#71717A] line-through">*לְהַסָּקָה</div>
+                <div class="aramaic-serif text-xl font-bold text-[#B45309] mt-0.5">לְהַנְסָקָה</div>
+                <div class="text-xs text-[#52525B]">להעלות (שורש סל"ק, דנ' ו', כ"ד)</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-[#FDE68A]">
+                <div class="text-xs text-[#71717A]">ליד יִתְּנִנַּהּ (דנ' ד', י"ד)</div>
+                <div class="aramaic-serif text-xl font-bold text-[#B45309] mt-0.5">יִנְתְּנוּן</div>
+                <div class="text-xs text-[#52525B]">יתנו (עזרא ד', י"ג)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP-BY-STEP MORPHOLOGICAL "MINI-VIDEO" MOTION PLAYER -->
+        <div id="motion-player-lab" class="academic-card p-6 space-y-4 border-2 border-[#3F6212]/25">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F7FEE7] text-[#3F6212] border border-[#D9F99D] text-xs font-bold">נגן אנימציה מורפולוגי (Motion Timeline)</span>
+                <span class="text-xs text-[#52525B]">צפה שלב-אחר-שלב כיצד חוקי ההגה והצורות מעצבים את המילה</span>
+              </div>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B] mt-1">סימולציית וידאו של תהליכים היסטוריים בארמית המקראית</h3>
+            </div>
+            <!-- Select Animation Track -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="selectMotionTrack(0)" id="mtrack-0" class="btn-olive-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">סרטון 1: *katabtu ⬅ כִּתְבֵת</button>
+              <button onclick="selectMotionTrack(1)" id="mtrack-1" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">סרטון 2: חטיפת תנועות (*דַּהַב ⬅ דְּהַב)</button>
+              <button onclick="selectMotionTrack(2)" id="mtrack-2" class="bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer">סרטון 3: לידת סיומת הרבות (-ָן)</button>
+            </div>
+          </div>
+
+          <!-- Video-like Stage Canvas -->
+          <div class="parchment-box p-6 text-center space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between text-xs text-[#52525B]">
+              <span id="motion-step-counter" class="font-bold text-[#3F6212]">שלב 1 מתוך 5</span>
+              <span id="motion-rule-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-[#E4DEC9] font-semibold text-[#18181B]">צורת המוצא הפרוטו-שמית</span>
+            </div>
+
+            <!-- Morphing Word Display -->
+            <div id="motion-word-stage" class="py-6 min-h-[120px] flex flex-col items-center justify-center">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Timeline Step Dots -->
+            <div id="motion-timeline-dots" class="flex items-center justify-center gap-2"></div>
+          </div>
+
+          <!-- Video Controls Bar (Play / Pause / Step / Speed) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#F5F2EB] px-4 py-2.5 rounded-xl border border-[#E4DEC9]">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMotionPlay()" id="motion-play-btn" class="px-3.5 py-1.5 rounded-lg bg-[#3F6212] text-white text-xs font-bold flex items-center gap-1.5 hover:opacity-95 transition cursor-pointer">
+                <span id="motion-play-icon">▶</span>
+                <span id="motion-play-label">נגן אנימציה</span>
+              </button>
+              <button onclick="stepMotion(-1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E4DEC9] text-xs font-semibold hover:bg-[#F2ECE1] transition cursor-pointer">⏮ צעד אחורה</button>
+              <button onclick="stepMotion(1)" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#E4DEC9] text-xs font-semibold hover:bg-[#F2ECE1] transition cursor-pointer">צעד קדימה ⏭</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-[#52525B]">מהירות ניגון:</span>
+              <button onclick="setMotionSpeed(2600)" id="speed-slow" class="px-2.5 py-1 rounded bg-white border border-[#E4DEC9] font-medium cursor-pointer">0.5x הילוך איטי</button>
+              <button onclick="setMotionSpeed(1500)" id="speed-norm" class="btn-olive-active px-2.5 py-1 rounded border border-[#E4DEC9] font-medium cursor-pointer">1x רגיל</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orthography, Diphthongs, Begadkefat & Stress Summary Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="academic-card p-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">1. כללי הכתיב של תנועות סופיות</h4>
+            <ul class="text-xs text-[#52525B] space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">ה"א מול אל"ף ב-<span class="phonetic-mono">ā</span> סופית:</strong> בנקבה בנפרד לרוב <strong class="text-[#18181B]">ה</strong> (<span class="aramaic-serif text-sm">חֵיוָה, תְּבִירָה</span> אך גם <span class="aramaic-serif text-sm">חֵיוָא</span>); ביידוע לרוב <strong class="text-[#18181B]">א</strong> (<span class="aramaic-serif text-sm">מַלְכָּא, מִלְּתָא, פִּשְׁרָא</span> אך גם <span class="aramaic-serif text-sm">מַלְכָּה, פִּשְׁרָה</span>).</li>
+              <li>• <strong class="text-[#18181B]">תנועת <span class="phonetic-mono">o</span> סופית ב-וא:</strong> בשתי מילים <span class="aramaic-serif text-sm font-bold">לְגוֹא, בְּגוֹא</span> וכן השם <span class="aramaic-serif text-sm">עִדּוֹא</span> (כתיב הבולט במגילות מדבר יהודה).</li>
+            </ul>
+          </div>
+
+          <div class="academic-card p-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#3F6212]">2. דו-תנועות וחוק ההידלדלות</h4>
+            <ul class="text-xs text-[#52525B] space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">הדו-תנועה <span class="phonetic-mono">*aw &gt; ō</span> תמיד!</strong> ואילו <span class="phonetic-mono">*ay</span> משתמרת בהברות סגורות לא מוטעמות (<span class="aramaic-serif text-sm">הֵיתִי</span>), נעתקת ל-<span class="phonetic-mono">ē</span> (<span class="aramaic-serif text-sm">יוֹמֵיהוֹן</span>), ובהברה סגורה סופית לתלת-תנועה <span class="phonetic-mono">ayi</span> (<span class="aramaic-serif text-sm font-bold">בָּנַיִן</span>).</li>
+              <li>• <strong class="text-[#18181B]">לפני החע"ר הסוגרות הברה <span class="phonetic-mono">*i &gt; a</span>:</strong> <span class="aramaic-serif text-sm font-bold">אָמַר</span> (אומר), <span class="aramaic-serif text-sm font-bold">פָּלַח</span> (ירא), והועבר גם להברות פתוחות: <span class="aramaic-serif text-sm">הַשְׁכַּחוּ</span>.</li>
+            </ul>
+          </div>
+
+          <div class="academic-card p-4 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#B45309]">3. בגדכפ"ת ומקום הטעם</h4>
+            <ul class="text-xs text-[#52525B] space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">יוצאי דופן בבגדכפ"ת (אחרי <span class="phonetic-mono">*ī</span> ארוכה):</strong> <span class="aramaic-serif text-sm font-bold">מְדִינְתָּא</span> (ת' דגושה) לצד <span class="aramaic-serif text-sm font-bold">עֲבִידְתָּא</span> (ד' רפויה!) ו<span class="aramaic-serif text-sm font-bold">מָרָדְתָּא</span>.</li>
+              <li>• <strong class="text-[#18181B]">הטעם:</strong> לרוב מלרעי (על הברה סגורה סופית <span class="aramaic-serif text-sm">כְּתַבְתּוּן</span> או פתוחה שהייתה סגורה <span class="aramaic-serif text-sm">מַלְכָּא &lt; *malká'</span>), ומלעילי בסיום תנועה ארוכה (<span class="aramaic-serif text-sm">כְּתַבוּ, אֲנַחְנָה</span>) ובסגוליים (<span class="aramaic-serif text-sm">מֶלֶךְ, אִתְגְּזֶרֶת</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 4: MORPHOLOGY I - PRONOUNS & NOUN SYNTHESIZER
+           ========================================================= -->
+      <section id="chapter-4" data-chapter-section="4" class="reveal-section space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק ד' • תורת הצורות א'</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">מערכת הכינויים (עזרא מול דניאל) וסינתיסייזר נטיית השם</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 6 דקות</span>
+        </div>
+
+        <!-- BRILLIANT-STYLE LAB 2: INTERACTIVE NOUN & PRONOUN SYNTHESIZER -->
+        <div class="academic-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <span class="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">מעבדת מורפולוגיה אינטראקטיבית</span>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B]">סינתיסייזר שלושת מצבי השם (נפרד, נסמך, מיודע) והמשקלים הסגוליים</h3>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Controls -->
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-[#52525B] mb-1.5">1. בחר שם עצם / משקל פרוטו-שמי:</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="setSynthNoun('tab')" id="sn-tab" class="btn-royal-active text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer"><strong>טָב</strong> (טוב - שלם)</button>
+                  <button onclick="setSynthNoun('ksaf')" id="sn-ksaf" class="bg-[#F5F2EB] text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer"><strong>*פַּעְל</strong> (כְּסַף / צְלֵם)</button>
+                  <button onclick="setSynthNoun('pshar')" id="sn-pshar" class="bg-[#F5F2EB] text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer"><strong>*פִּעְל</strong> (פְּשַׁר / עֲשַׂב)</button>
+                  <button onclick="setSynthNoun('tqof')" id="sn-tqof" class="bg-[#F5F2EB] text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer"><strong>*פֻּעְל</strong> (תְּקֹף / כְּתַל)</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#52525B] mb-1.5">2. בחר מין ומספר:</label>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button onclick="setSynthGender('ms')" id="sg-ms" class="btn-royal-active text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer">זכר יחיד</button>
+                  <button onclick="setSynthGender('mp')" id="sg-mp" class="bg-[#F5F2EB] text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer">זכר רבים</button>
+                  <button onclick="setSynthGender('fs')" id="sg-fs" class="bg-[#F5F2EB] text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer">נקבה יחידה</button>
+                  <button onclick="setSynthGender('fp')" id="sg-fp" class="bg-[#F5F2EB] text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer">נקבה רבות</button>
+                </div>
+              </div>
+
+              <div class="parchment-box p-3 text-xs space-y-1">
+                <div class="font-bold text-[#18181B]">שבע הצורות הסגוליות בנפרד/נסמך במקרא:</div>
+                <p class="text-[#52525B]">
+                  לצד הצורות הרגילות (<span class="aramaic-serif">כְּסַף, צְלֵם</span>), מזדמנות 7 צורות הנראות כסגוליים עבריים: <span class="aramaic-serif font-bold text-[#18181B]">אֶלֶף, חֵלֶם, טְעֵם, מֶלֶךְ, צֶלֶם, פַּרְשֶׁגֶן</span> – ייתכן שמדובר בתהליך ארמי פנימי של "סגוליזציה" (המתועד גם באונקלוס, בסורית א"י ובקומראן!).
+                </p>
+              </div>
+            </div>
+
+            <!-- Live Synthesized 3-State Output -->
+            <div class="lg:col-span-7 parchment-box p-5 flex flex-col justify-between">
+              <div class="text-xs font-bold text-[#52525B] mb-2" id="synth-header-label">תוצאת הסינתיסייזר בשלושת המצבים:</div>
+              <div id="synth-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto">
+                <!-- Populated by JS -->
+              </div>
+              <div id="synth-linguistic-note" class="mt-3 pt-2.5 border-t border-[#E4DEC9] text-xs text-[#18181B]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ezra vs Daniel Pronouns & Suffixes Comparison Table -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="academic-card p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#1E3A8A]">הכינויים הפרודים וכינויי הרמז (עזרא מול דניאל)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E4DEC9] text-[#52525B]">
+                    <th class="py-1.5 text-right">גוף / תפקיד</th>
+                    <th class="py-1.5 text-right">הצורה בארמית המקראית</th>
+                    <th class="py-1.5 text-right">הבחנות והערות</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E4DEC9]">
+                  <tr>
+                    <td class="py-2 font-medium">מדבר / נוכח</td>
+                    <td class="py-2 aramaic-serif text-base font-bold">אֲנָה | אַנְתָּה (קרי: אַנְתְּ)</td>
+                    <td class="py-2 text-[#52525B]">כתיב <span class="phonetic-mono">'antā</span>, קרי <span class="phonetic-mono">'ant</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-medium">מדברים / נוכחים</td>
+                    <td class="py-2 aramaic-serif text-base font-bold">אֲנַחְנָה (אֲנַחְנָא) | אַנְתּוּן</td>
+                    <td class="py-2 text-[#52525B]">הטעם במדברים מלעילי!</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-medium">נסתרים / נסתרות</td>
+                    <td class="py-2 aramaic-serif text-base font-bold">אִנּוּן, הִמּוֹ (עז'), הִמּוֹן (דנ') | אִנִּין</td>
+                    <td class="py-2 text-[#52525B]"><span class="aramaic-serif">הִמּוֹ/הִמּוֹן</span> למושא (ופעם כאוגד: <span class="aramaic-serif">אֲנַחְנָה הִמּוֹ עַבְדוֹהִי</span>)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 font-medium">רמז לקרוב / לרחוק</td>
+                    <td class="py-2 aramaic-serif text-base font-bold">דְּנָה, דָּא, אִלֵּין | דֵּךְ (עז'), דִּכֵּן (דנ'), אִלֵּךְ</td>
+                    <td class="py-2 text-[#52525B]">וגם <span class="aramaic-serif">הוּא צַלְמָא</span>, <span class="aramaic-serif">בַּהּ שַׁעֲתָא</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="academic-card p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#3F6212]">הכינויים הדבוקים לשם עצם: איסוגלוסות מזרח ומערב</h3>
+            <ul class="text-xs md:text-sm text-[#52525B] space-y-2 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">עזרא (מ') מול דניאל (נ'):</strong> בנוכחים ובנסתרים – בעזרא <span class="aramaic-serif text-base font-bold text-[#18181B]">-כֹם, -הֹם, -ֵיהֹם</span>, ואילו בדניאל <span class="aramaic-serif text-base font-bold text-[#1E3A8A]">-כוֹן, -הוֹן, -ֵיהוֹן</span>.</li>
+              <li>• <strong class="text-[#18181B]">כתיב מערבי מול קרי מזרחי בשם ברבים:</strong> בנוכח, נסתרת ומדברים הכתיב הוא <span class="aramaic-serif text-base font-bold">-יך, -יה, -ינא</span> (כיווץ <span class="phonetic-mono">*ay</span> – איסוגלוסה עם <strong>הלהגים המערביים</strong>!), ואילו הקרי מעביר את כינויי היחיד <span class="aramaic-serif text-base font-bold">-ָךְ, -ַהּ, -ַנָא</span> (כמו ב<strong>תרגום אונקלוס ובמזרח</strong>!).</li>
+              <li>• <strong class="text-[#18181B]">כינוי הנסתר ברבים <span class="aramaic-serif text-base">-וֹהִי</span>:</strong> התפתח בדרך של היבדלות: <span class="phonetic-mono">*-ayhu &gt; *-o+hu &gt; *-ohu-ohi</span>.</li>
+              <li>• <strong class="text-[#18181B]">נטייה מיוחדת של "אָב":</strong> <span class="aramaic-serif text-base font-bold text-[#B45309]">אַבִי</span> (הטעם מלעיל!), <span class="aramaic-serif text-base font-bold">אֲבוּךְ</span>, <span class="aramaic-serif text-base font-bold">אֲבוּהִי</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 5: MORPHOLOGY II (VERBS) & SYNTAX LAB
+           ========================================================= -->
+      <section id="chapter-5" data-chapter-section="5" class="reveal-section space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק ה' • הפועל והתחביר</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">בנייני הפועל, חיווי מול איווי, התחילית ל- וארבעת סימני התחביר</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 5 דקות</span>
+        </div>
+
+        <!-- BRILLIANT-STYLE LAB 3: VERB MOOD (INDICATIVE VS JUSSIVE) & SYNTAX LAB -->
+        <div class="academic-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <span class="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">מעבדת הפועל והמודוסים</span>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B]">סימולטור חיווי (Indicative) מול איווי (Jussive) והנו"ן המצעית</h3>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setVerbMoodLab('indicative')" id="vml-ind" class="btn-royal-active text-xs px-3.5 py-1.5 rounded-xl border border-[#E4DEC9] font-semibold cursor-pointer">מצב חיווי (עובדה / עתיד רגיל)</button>
+              <button onclick="setVerbMoodLab('jussive')" id="vml-jus" class="bg-[#F5F2EB] text-xs px-3.5 py-1.5 rounded-xl border border-[#E4DEC9] font-semibold cursor-pointer">מצב איווי (איחול / צו עם "אַל")</button>
+              <button onclick="setVerbMoodLab('lehava')" id="vml-leh" class="bg-[#F5F2EB] text-xs px-3.5 py-1.5 rounded-xl border border-[#E4DEC9] font-semibold cursor-pointer">הפועל הו"י (התחילית ל-)</button>
+            </div>
+          </div>
+
+          <div id="verb-mood-stage" class="parchment-box p-5">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Binyanim & Shafel Quick Reference -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-[#F5F2EB] border border-[#E4DEC9] space-y-1.5">
+              <div class="font-bold text-[#18181B]">מערכת הבניינים וחילופי תנועות <span class="aramaic-serif">ֵ / ַ</span>:</div>
+              <p class="text-[#52525B]">
+                פעיל: <strong class="aramaic-serif text-sm text-[#18181B]">פְּעַל (ופְּעֵל), פַּעֵל, הַפְעֵל</strong> | חוזר-סביל: <strong class="aramaic-serif text-sm text-[#18181B]">הִתְפְּעֵל, הִתְפַּעַל</strong> (התחילית <span class="aramaic-serif">ה-</span> שכיחה יותר מ-<span class="aramaic-serif">א-</span>!) | סביל פנימי: <strong class="aramaic-serif text-sm text-[#18181B]">פְּעִיל, הֻפְעַל</strong>. בהברות סגורות סופיות צירה (<span class="aramaic-serif">ֵ</span>) בא רק בהקשר (<span class="aramaic-serif">קַבֵּל</span>), ואילו פתח (<span class="aramaic-serif">ַ</span>) תמיד בהפסק (<span class="aramaic-serif">נָחַת</span>) ולעיתים בהקשר (<span class="aramaic-serif">יָכַל</span>).
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#F5F2EB] border border-[#E4DEC9] space-y-1.5">
+              <div class="font-bold text-[#18181B]">4 הפעלים בבניין <span class="aramaic-serif text-sm">שַׁפְעֵל / הִשְׁתַּפְעַל</span> (שאולים מאכדית/אמורית):</div>
+              <p class="text-[#52525B]">
+                מקבילים בהוראתם להַפְעֵל: <strong class="aramaic-serif text-sm text-[#1E3A8A]">שֵׁיזִב</strong> (הציל), <strong class="aramaic-serif text-sm text-[#1E3A8A]">שַׁכְלֵל</strong> (גמר), <strong class="aramaic-serif text-sm text-[#1E3A8A]">שֵׁיצִיא</strong> (השמיד – משורש וצ"א, ולא *שיעי, מה שמוכיח שהוא שאול!), ו-<strong class="aramaic-serif text-sm text-[#1E3A8A]">מְסוֹבְלִין</strong> (נישאים).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- THE 4 HALLMARKS OF BIBLICAL ARAMAIC SYNTAX -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="academic-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-[#1E3A8A]">1. חמשת התפקידים של הבינוני</h4>
+              <span class="text-xs px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1E3A8A] font-medium">זמני הפועל</span>
+            </div>
+            <ul class="text-xs text-[#52525B] space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">הווה:</strong> <span class="aramaic-serif text-sm font-semibold">מְהוֹדְעִין אֲנַחְנָה לְמַלְכָּא</span> (מודיעים בזה, עז' ד', ט"ז).</li>
+              <li>• <strong class="text-[#18181B]">פעולה בו-זמנית:</strong> <span class="aramaic-serif text-sm font-semibold">נְפַקָה אֶצְבְּעָן... וְכָתְבָן</span> (יצאו וכתבו, דנ' ה', ה').</li>
+              <li>• <strong class="text-[#18181B]">עבר סיפורי (אופייני לדניאל!):</strong> <span class="aramaic-serif text-sm font-semibold">בֵּאדַיִן מִתְכַּנְּשִׁין... וְקָיְמִין... וְכָרוֹזָא קָרֵא</span> (דנ' ג', ג'–ד').</li>
+              <li>• <strong class="text-[#18181B]">פעולה ממושכת (לרוב הֲוָא + בינוני):</strong> <span class="aramaic-serif text-sm font-semibold">הֲוָא עָבֵד מִן קַדְמַת דְּנָה</span> (היה עושה, דנ' ו', י"א).</li>
+              <li>• <strong class="text-[#18181B]">עתיד:</strong> <span class="aramaic-serif text-sm font-semibold">וְלָךְ טָרְדִין מִן אֲנָשָׁא</span> (יגרשו, דנ' ד', כ"ב).</li>
+            </ul>
+          </div>
+
+          <div class="academic-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-[#3F6212]">2. סדר מילים חופשי, מושא ישיר ו-3 דרכי הקניין</h4>
+              <span class="text-xs px-2 py-0.5 rounded bg-[#F7FEE7] text-[#3F6212] font-medium">זיקה למזרח</span>
+            </div>
+            <ul class="text-xs text-[#52525B] space-y-1.5 leading-relaxed">
+              <li>• <strong class="text-[#18181B]">סדר מילים חופשי:</strong> הקדמת הנושא והמושא לפועל (הפועל בסוף: <span class="aramaic-serif text-sm font-semibold">אֱדַיִן מַלְכָּא לְדָנִיֵּאל רַבִּי</span>) היא בהשפעת ה<strong>אכדית</strong> (ורומזת על מוצא מזרחי!).</li>
+              <li>• <strong class="text-[#18181B]">המושא הישיר המיודע:</strong> ללא מילית (<span class="aramaic-serif text-sm">פִּתְגָמָא שְׁלַח מַלְכָּא</span>) או ב-<strong class="text-[#18181B]">לְ-</strong> (<span class="aramaic-serif text-sm">לְחַכִּימֵי בָבֶל אַל תְּהוֹבֵד</span>). המילית המערבית <span class="aramaic-serif text-sm font-bold">יָת</span> מופיעה פעם אחת בלבד: <span class="aramaic-serif text-sm font-bold">יָתְהוֹן</span> (דנ' ג', י"ב).</li>
+              <li>• <strong class="text-[#18181B]">3 דרכי הקניין:</strong> (א) סמיכות <span class="aramaic-serif text-sm font-semibold">לְגֹב אַרְיָוָתָא</span> (השכיחה ביותר); (ב) מיודע + דִּי <span class="aramaic-serif text-sm font-semibold">לְגֻבָּא דִּי אַרְיָוָתָא</span>; (ג) כינוי פרולפטי + דִּי <span class="aramaic-serif text-sm font-semibold">שְׁמֵהּ דִּי אֱלָהָא</span> (הנדירה במקרא).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CHAPTER 6: VOCABULARY, INFLUENCE ON HEBREW & MASTERY CHECK
+           ========================================================= -->
+      <section id="chapter-6" data-chapter-section="6" class="reveal-section space-y-6">
+        <div class="flex items-center justify-between border-b border-[#E4DEC9] pb-3">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">פרק ו' • אוצר המילים ופרק [ג] במאמר</span>
+            <h2 class="text-xl md:text-2xl font-bold text-[#18181B]">מילים שאולות והשפעת הארמית על העברית המקראית</h2>
+          </div>
+          <span class="text-xs font-medium text-[#52525B]">זמן לימוד: 5 דקות</span>
+        </div>
+
+        <!-- Loanwords Interactive Filter Matrix -->
+        <div class="academic-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-[#B45309] uppercase tracking-wider">רבדים לקסיקליים בארמית המקראית</span>
+              <h3 class="text-base font-bold text-[#18181B]">מפת השאילות הלשוניות באוצר המילים (סנן לפי שפת מקור):</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="filterLoanwords('all')" id="lw-all" class="btn-royal-active text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer">כל המקורות</button>
+              <button onclick="filterLoanwords('akkadian')" id="lw-akkadian" class="bg-[#F5F2EB] text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer">אכדית (ושומרית)</button>
+              <button onclick="filterLoanwords('persian')" id="lw-persian" class="bg-[#F5F2EB] text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer">פרסית</button>
+              <button onclick="filterLoanwords('greek')" id="lw-greek" class="bg-[#F5F2EB] text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer">יוונית / חורית</button>
+              <button onclick="filterLoanwords('hebrew')" id="lw-hebrew" class="bg-[#F5F2EB] text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer">עברית</button>
+            </div>
+          </div>
+
+          <div id="loanwords-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Part [ג]: Influence of Aramaic on Hebrew (Double Division) -->
+        <div class="academic-card p-6 space-y-4">
+          <div class="border-b border-[#E4DEC9] pb-3">
+            <span class="text-xs font-bold text-[#3F6212] uppercase tracking-wider">פרק [ג] במאמר • מגע לשונות</span>
+            <h3 class="text-base md:text-lg font-bold text-[#18181B]">השפעת הארמית על העברית: החלוקה הכפולה (סוגה ספרותית × תקופה)</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="parchment-box p-4 space-y-2 border-t-4 border-t-[#1E3A8A]">
+              <div class="text-xs font-bold text-[#1E3A8A]">1. העברית המקראית הקדומה (שירה)</div>
+              <p class="text-xs text-[#52525B] leading-relaxed">
+                בשירות קדומות (שירת דבורה, שירת הים, ברכת משה): <strong class="aramaic-serif text-sm text-[#18181B]">אָזְלַת</strong> (דב' ל"ב – שורש וסיומת), <strong class="aramaic-serif text-sm text-[#18181B]">שַׁקַּמְתִּי</strong>, <strong class="aramaic-serif text-sm text-[#18181B]">מָחֲקָה</strong> (לצד מָחֲצָה מן <span class="phonetic-mono">*מח"צ'</span>), <strong class="aramaic-serif text-sm text-[#18181B]">יְתַנּוּ</strong> (<span class="phonetic-mono">*ת'ני</span>), וסיומת הרבים <strong class="aramaic-serif text-sm text-[#18181B]">מִדִּין</strong>.
+              </p>
+              <div class="text-xs text-[#18181B] font-medium pt-1 border-t border-[#E4DEC9]">
+                הסבר: קרבה גיאוגרפית של צפון הארץ לארם, או מורשת ארמית-כנענית משותפת ששרדה בשירה!
+              </div>
+            </div>
+
+            <div class="parchment-box p-4 space-y-2 border-t-4 border-t-[#B45309]">
+              <div class="text-xs font-bold text-[#B45309]">2. העברית המקראית הקלאסית</div>
+              <p class="text-xs text-[#52525B] leading-relaxed">
+                סימנים מועטים, לעיתים כבבואות (Calques):
+                בפי לבן הארמי (בר' ל"א, כ"ח): <strong class="aramaic-serif text-sm text-[#18181B]">וְלֹא נְטַשְׁתַּנִי</strong> – שאילת תרגום של הפועל הארמי <strong>שבק</strong> (גרינפלד).
+                בפי הושע (ב', י"א): <strong class="aramaic-serif text-sm text-[#18181B]">וְהִצַּלְתִּי צַמְרִי</strong> – שורש נצ"ל בהוראה הארמית המתועדת ביֵב: <strong>לקחת</strong>!
+              </p>
+            </div>
+
+            <div class="parchment-box p-4 space-y-2 border-t-4 border-t-[#3F6212]">
+              <div class="text-xs font-bold text-[#3F6212]">3. העברית המקראית המאוחרת (בית שני)</div>
+              <p class="text-xs text-[#52525B] leading-relaxed">
+                לאחר שיבת ציון (יחזקאל, עזרא-נחמיה, דה"י, קהלת, אסתר): משקל <strong class="aramaic-serif text-sm text-[#18181B]">קְטָל</strong> (<span class="aramaic-serif">כְּתָב, קְרָב</span>); המילים <strong class="text-[#18181B]">כֵּף</strong> (אבן), <strong class="text-[#18181B]">מַדָּע</strong> (דעת), <strong class="text-[#18181B]">מַאֲמָר</strong> (דבר), <strong class="text-[#18181B]">סוֹף</strong> (קץ), <strong class="text-[#18181B]">מִנָּה</strong> (הפקיד), <strong class="text-[#18181B]">עַל דִּבְרַת</strong>; מושא ישיר ב-<strong class="text-[#18181B]">לְ-</strong>; ו<strong>היעלמות וי"ו ההיפוך</strong>!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACADEMIC MASTERY CHECKPOINT (6 COMPREHENSIVE DIAGNOSTIC QUESTIONS) -->
+        <div class="academic-card p-6 space-y-5 border-2 border-[#1E3A8A]/25">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DEC9] pb-3">
+            <div>
+              <span class="text-xs font-bold text-[#1E3A8A] uppercase tracking-wider">בדיקת שליטה מסכמת בשיעור</span>
+              <h3 class="text-base md:text-lg font-bold text-[#18181B]">מעבדת אימות הבנה – 6 שאלות ליבה למבחן בבר-אילן</h3>
+            </div>
+            <span id="quiz-progress-badge" class="text-xs px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1E3A8A] font-bold">שאלה 1 מתוך 6</span>
+          </div>
+
+          <div id="mastery-quiz-stage" class="parchment-box p-5 space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. SCROLL PROGRESS, INTERSECTION OBSERVER & STUDY TIMER
+    // =========================================================
+    let masteryPoints = 15;
+    const completedSections = new Set();
+
+    function addMastery(pts, sectionId) {
+      if (sectionId && completedSections.has(sectionId)) return;
+      if (sectionId) completedSections.add(sectionId);
+      masteryPoints = Math.min(100, masteryPoints + pts);
+      document.getElementById('mastery-bar-fill').style.width = masteryPoints + '%';
+      document.getElementById('mastery-pct-label').textContent = masteryPoints + '%';
+      document.getElementById('completed-chapters-count').textContent = `${Math.min(6, completedSections.size)}/6 הושלמו`;
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      document.getElementById('scroll-progress-line').style.width = pct + '%';
+    });
+
+    const profNotesByChapter = {
+      1: "פרק א' (3 דקות): כאן תמצתנו את הרקע ההיסטורי. שים לב במיוחד לחלוקת 5 התקופות של פיצמאייר (1966) ולגלריית הכתובות המקוריות שחילצנו מתוך המאמר!",
+      2: "פרק ב' (5 דקות): נכנסנו אל הארמית המקראית! לחץ על המילים בפסוקים במעבדת ה-X-Ray כדי לראות בזמן אמת את ההבדל בין הכתיב לקרי ואת הסימנים המזרחיים שזיהה קוטשר.",
+      3: "פרק ג' (6 דקות): לב הפונולוגיה! הפעל את נגן האנימציה המורפולוגי (Play/Pause והילוך איטי) כדי לראות בעיניים איך *katabtu הופכת ל-כִּתְבֵת ואיך פועל האנפוף.",
+      4: "פרק ד' (6 דקות): תורת הצורות של השם והכינויים. נסה את הסינתיסייזר כדי לראות איך המשקלים הסגוליים (*פַּעְל, *פִּעְל, *פֻּעְל) מתנהגים בנפרד לעומת מיודע!",
+      5: "פרק ה' (5 דקות): הפועל והתחביר! השווה בסימולטור בין חיווי לאיווי (שים לב לנו\"ן המצעית!), וראה כיצד צורת הבינוני משמשת ב-5 תפקידים תחביריים שונים.",
+      6: "פרק ו' (5 דקות): אוצר המילים והשפעת הארמית על העברית המקראית – משירת דבורה ועד ספרי בית שני, ולסיום בדיקת שליטה אקדמית!"
+    };
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          const ch = entry.target.getAttribute('data-chapter-section');
+          if (ch) {
+            document.querySelectorAll('.toc-link').forEach(link => {
+              if (link.getAttribute('data-chapter') === ch) {
+                link.className = "toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-bold transition bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE]";
+              } else {
+                link.className = "toc-link flex items-center justify-between p-2.5 rounded-xl text-xs font-medium text-[#52525B] hover:bg-[#F5F2EB] transition border border-transparent";
+              }
+            });
+            if (profNotesByChapter[ch]) {
+              document.getElementById('sidebar-prof-note').innerHTML = profNotesByChapter[ch];
+            }
+          }
+        }
+      });
+    }, { threshold: 0.18 });
+
+    let studySeconds = 30 * 60;
+    let studyInterval = null;
+    function toggleStudyTimer() {
+      const btn = document.getElementById('study-timer-btn');
+      if (studyInterval) {
+        clearInterval(studyInterval);
+        studyInterval = null;
+        btn.textContent = 'המשך';
+      } else {
+        btn.textContent = 'השהה';
+        studyInterval = setInterval(() => {
+          if (studySeconds > 0) {
+            studySeconds--;
+            const m = String(Math.floor(studySeconds / 60)).padStart(2, '0');
+            const s = String(studySeconds % 60).padStart(2, '0');
+            document.getElementById('study-timer-text').textContent = `${m}:${s}`;
+          } else {
+            clearInterval(studyInterval);
+          }
+        }, 1000);
+      }
+    }
+
+    // =========================================================
+    // 2. CHAPTER 1: 5 PERIODS & AUTHENTIC ARTIFACT GALLERY
+    // =========================================================
+    const periodsInfo = [
+      {
+        title: "1. ארמית קדומה (925–700 לפסה\"נ בקירוב)",
+        body: "ידועה מלמעלה מ-30 כתובות (תל פח'ריה הדו-לשונית, ספירה, נירב, זכור ובררכב). ההגאים הפרוטו-שמיים ת', ד', ט', צ' נשתמרו אך נמסרו באלפבית הפיניקי ע\"י האותיות שצלילן דומה: <strong>ת' ע\"י ש (בתל פח'ריה ס), ד' ע\"י ז, ט' ע\"י צ, צ' ע\"י ק</strong>. סדר המילים: פועל–נושא–מושא.",
+        tag: "תופעות משותפות לכנענית: וי\"ו ההמשך בכתובת זכור, בניין יופעל בספירה, והכינוי 'זאת' בתל פח'ריה."
+      },
+      {
+        title: "2. ארמית רשמית / ממלכתית (700–200 לפסה\"נ בקירוב) — כולל הארמית המקראית!",
+        body: "מתועדת ממצרים (יֵב והרמופוליס) וארץ-ישראל (ואדי דאליה) ועד בבל, פרס, אפגניסטן ופקיסטן. כוללת את <strong>הארמית המקראית</strong>! מאפייניה: המעתקים <strong>ת'&gt;ת, ד'&gt;ד, ט'&gt;ט, צ'&gt;ע</strong> (קשורים לריפוי בגדכפ\"ת שהחל בתקופה זו); <strong>אנפוף</strong> המחליף הכפלה (מנדע); תדירות <strong>זי/די</strong> להבעת קניין; סדר מילים חופשי; והסינטגמה מושא + ל + מקור (<span class='aramaic-serif'>בַּיְתָה דְנָה לְמִבְנְיָה</span>).",
+        tag: "4 מקורות להכרת תנועותיה: הטקסט העיצורי, תעתיק אכדי, המסורת הטברנית והמסורת הבבלית."
+      },
+      {
+        title: "3. ארמית בינונית (200 לפסה\"נ – 200 לסה\"נ בקירוב)",
+        body: "ניצני הפילוג בין מזרח למערב. במערב/דרום: נבטית, ארמית ארץ-ישראלית (מגילות קומראן כגון מגילה חיצונית לבראשית ותרגום איוב, מכתבי בר כוכבא וארכיון בבתא, כתובות קבורה), וראשית תרגום אונקלוס ויונתן ('ארמית ספרותית סטנדרטית'). במזרח: תדמור, חטרה וסורית עתיקה.",
+        tag: "לשונם של אונקלוס, יונתן, דניאל וקומראן מכונה ע\"י גרינפלד 'ארמית ספרותית סטנדרטית'."
+      },
+      {
+        title: "4. ארמית מאוחרת (200–700 לסה\"נ בקירוב)",
+        body: "פילוג גיאוגרפי ולשוני מובהק: <strong>3 להגי מערב</strong> (ארמית גלילית בתלמוד הירושלמי ובמדרשים, סורית א\"י/נוצרית, וארמית שומרונית) מול <strong>3 להגי מזרח</strong> (סורית – יעקובית ונסטוריאנית, ארמית בבלית בתלמוד הבבלי ובקערות השבעה, ומנדאית).",
+        tag: "הבדלים בולטים: תחילית הנסתר בעתיד במזרח נ-/ל- לעומת י- במערב; במזרח צורן היידוע איבד את כוחו המיידע."
+      },
+      {
+        title: "5. ארמית חדשה (מן הכיבוש הערבי ועד ימינו)",
+        body: "במערב (Neo-Western): בכפר מעלולא ובכפרים ג'בעדין ובח'עה בסוריה. במזרח (Neo-Eastern): בפי נוצרים ('אשורית' חדשה) ויהודים ('תרגום', כגון להג זאכו) במפגש הגבולות עיראק-פרס-תורכיה. ביניהם: טורויו (סריויו) וניב מלחצא.",
+        tag: "בכל להגי הארמית החדשה ניכרת השפעת השפות השכנות: ערבית, כורדית, פרסית ותורכית."
+      }
+    ];
+
+    function selectPeriodTab(idx) {
+      for (let i = 0; i < 5; i++) {
+        const btn = document.getElementById(`p-tab-${i}`);
+        btn.className = (i === idx)
+          ? "btn-royal-active p-2.5 rounded-xl border border-[#E4DEC9] text-right transition cursor-pointer"
+          : "p-2.5 rounded-xl border border-[#E4DEC9] bg-[#F5F2EB] text-right transition cursor-pointer";
+      }
+      const p = periodsInfo[idx];
+      document.getElementById('period-content-stage').innerHTML = `
+        <div class="morph-transition space-y-2">
+          <div class="text-sm font-bold text-[#1E3A8A]">${p.title}</div>
+          <p class="text-xs md:text-sm text-[#18181B] leading-relaxed">${p.body}</p>
+          <div class="text-xs font-medium text-[#3F6212] bg-[#F7FEE7] border border-[#D9F99D] px-3 py-1.5 rounded-lg inline-block">${p.tag}</div>
+        </div>
+      `;
+      addMastery(5, 'period-' + idx);
+    }
+
+    const artifactsData = [
+      {
+        img: "./assets/sefire_inscription.jpg",
+        title: "פקסימיליה של כתובת ארמית מספירה (מאה ח' לפסה\"נ, עמ' 80 במאמר)",
+        desc: "כתובת חוזה בארמית קדומה שנמצאה בספירה (צפון סוריה). לחץ על נקודות המוקד שעל הכתובת:",
+        hotspots: [
+          { x: "32%", y: "28%", title: "נקודה 1: מסירת הגאים פרוטו-שמיים בכתב פיניקי", body: "הסופרים השתמשו באלפבית הפיניקי ולכן ייצגו ת' ע\"י ש, ד' ע\"י ז, ט' ע\"י צ, ו-צ' ע\"י ק." },
+          { x: "64%", y: "55%", title: "נקודה 2: קווים משותפים לכנענית בכתובות ספירה", body: "בכתובות ספירה מתועד בניין יופעל כסביל פנימי של קל (עתיד), מקור של קל בלי תחילית מ', ושימוש במקור לחיזוק פועל נטוי (כמו המקור המוחלט בעברית!)." },
+          { x: "45%", y: "78%", title: "נקודה 3: סדר המילים במשפט", body: "בארמית הקדומה סדר המילים הרגיל הוא פועל — נושא — מושא (בניגוד לסדר החופשי בארמית הרשמית והמקראית)." }
+        ]
+      },
+      {
+        img: "./assets/qumran_genesis_scroll.jpg",
+        title: "קטע מהמגילה החיצונית לבראשית מקומראן (ארמית בינונית, עמ' 83 במאמר)",
+        desc: "אחת המגילות הארמיות החשובות ממדבר יהודה, המייצגת את הארמית הארץ-ישראלית מן התקופה הבינונית:",
+        hotspots: [
+          { x: "55%", y: "25%", title: "נקודה 1: ארמית ספרותית סטנדרטית (גרינפלד)", body: "לשונם של הטקסטים מקומראן, ספר דניאל, ותרגומי אונקלוס ויונתן מכונה בפי ח.י. גרינפלד 'ארמית ספרותית סטנדרטית'." },
+          { x: "48%", y: "60%", title: "נקודה 2: הכתיב בוי\"ו ואל\"ף (לגוא, בגוא)", body: "הכתיב בוי\"ו ואל\"ף לציון תנועת o סופית (כמו לְגוֹא, בְּגוֹא בארמית המקראית) בולט במיוחד במגילות מדבר יהודה!" },
+          { x: "62%", y: "82%", title: "נקודה 3: סגוליזציה פנימית בארמית", body: "קוטשר הראה שגם במגילה החיצונית לבראשית מתועד תהליך ארמי פנימי של סגוליזציה בשמות עצם." }
+        ]
+      },
+      {
+        img: "./assets/bar_rakib_stele.jpg",
+        title: "שבר מצבה של בררכב מלך שמאל (מחצית שנייה של מאה ח' לפסה\"נ, עמ' 105 במאמר)",
+        desc: "מצבה מתל זינג'ירלי (שמאל שבדרום תורכיה). אחרי כתובות פנמו בלשון שמאל, הציב בררכב כתובת בארמית קדומה:",
+        hotspots: [
+          { x: "72%", y: "35%", title: "נקודה 1: דמות המלך בררכב והסמלים האשוריים", body: "הממלכה האשורית תרמה במידה גדולה להתפשטות הארמית כלשון מינהל בינלאומית." },
+          { x: "38%", y: "62%", title: "נקודה 2: המעבר מלשון שמאל (יאדית) לארמית קדומה", body: "בעוד כתובות פנמו נכתבו בניב המקומי של שמאל, בררכב בנו כבר חקק את כתובתו בארמית קדומה ששימשה במינהל האשורי." }
+        ]
+      }
+    ];
+
+    function switchArtifact(idx) {
+      for (let i = 0; i < 3; i++) {
+        const b = document.getElementById(`art-btn-${i}`);
+        b.className = (i === idx)
+          ? "btn-royal-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer"
+          : "bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer";
+      }
+      const art = artifactsData[idx];
+      document.getElementById('artifact-img').src = art.img;
+      document.getElementById('artifact-title').textContent = art.title;
+      document.getElementById('artifact-desc').textContent = art.desc;
+      setArtifactZoom(1);
+      document.getElementById('artifact-zoom-slider').value = 1;
+
+      const pinsHtml = art.hotspots.map((h, hIdx) => `
+        <button onclick="selectHotspot(${idx}, ${hIdx})" style="left:${h.x}; top:${h.y};"
+          class="hotspot-pin pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#1E3A8A] text-white text-xs font-bold border-2 border-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 transition">
+          ${hIdx + 1}
+        </button>
+      `).join('');
+      document.getElementById('artifact-hotspots').innerHTML = pinsHtml;
+      selectHotspot(idx, 0);
+      addMastery(5, 'artifact-' + idx);
+    }
+
+    function selectHotspot(artIdx, hIdx) {
+      const h = artifactsData[artIdx].hotspots[hIdx];
+      const card = document.getElementById('hotspot-active-card');
+      card.classList.remove('morph-transition');
+      void card.offsetWidth;
+      card.classList.add('morph-transition');
+      document.getElementById('hotspot-title').textContent = h.title;
+      document.getElementById('hotspot-body').textContent = h.body;
+    }
+
+    function setArtifactZoom(val) {
+      document.getElementById('artifact-zoom-wrapper').style.transform = `scale(${val})`;
+    }
+
+    // =========================================================
+    // 3. CHAPTER 2: INTERACTIVE VERSE X-RAY LAB
+    // =========================================================
+    const xrayVerses = [
+      {
+        ref: "ירמיהו י', י\"א — הפסוק הארמי היחיד בנביאים (לחץ על כל מילה לניתוח רנטגן):",
+        translation: "תרגום: \"כה תאמרו להם: האלוהים אשר את השמיים ואת הארץ לא עשו – יאבדו מן הארץ ומתחת השמיים האלה!\"",
+        words: [
+          { w: "כִּדְנָה", root: "כ + דנה", morph: "מילית יחס + כינוי רמז לקרוב (זכר)", shift: "*ḏ > ד (השווה עברית: כָּזֶה)", note: "דְּנָה = זה. בארמית המאוחרת הוחלף דנא בצורות אחרות." },
+          { w: "תֵּאמְרוּן", root: "אמ\"ר", morph: "פְּעַל (קל), עתיד חיווי, נוכחים", shift: "שמירת נו\"ן הסיומת בחיווי (-וּן)", note: "צורת עתיד חיווי רגילה עם נו\"ן סופית." },
+          { w: "לְהוֹם", root: "ל + הום", morph: "מילית יחס + כינוי חבור לנסתרים", shift: "סיומת -ם (שלב קדום, כמו בעזרא!)", note: "שימו לב למ\"ם הסופית (לְהוֹם) כמו בעזרא, לעומת לְהוֹן בדניאל!" },
+          { w: "אֱלָהַיָּא", root: "אל\"ה", morph: "שם עצם זכר רבים, מצב מיודע (-ַיָּא)", shift: "חטיפת תנועה קצרה לפני הטעם", note: "האלוהים (נושא המשפט)." },
+          { w: "דִּי", root: "דִּי (< זי)", morph: "כינוי זיקה / קניין", shift: "*ḏ > ד (בארמית קדומה ובתעודות יֵב: זי)", note: "פותח פסוקית זיקה: 'אשר את השמיים ואת הארץ לא עשו'." },
+          { w: "וְאַרְקָא", root: "אר\"ץ'", morph: "שם עצם במיודע — כתיב היסטורי ב-ק'!", shift: "*ṣ́ (צ') > ק בארמית קדומה!", note: "המילה היחידה במקרא שבה מופיעה ק' במקום ע' ככתיב היסטורי!" },
+          { w: "יֵאבַדוּ", root: "אב\"ד", morph: "פְּעַל, עתיד איווי (Jussive), נסתרים", shift: "נשילת הנו\"ן הסופית באיווי!", note: "הוכחה להבחנה בין חיווי (יכתבון) לאיווי (יֵאבַדוּ = שיאבדו!) במקרא." },
+          { w: "מֵאַרְעָא", root: "אר\"ץ'", morph: "מִן + שם במיודע — הכתיב הרשמי ב-ע'!", shift: "*ṣ́ (צ') > ע בארמית הרשמית", note: "באותו פסוק עצמו מופיעה גם 'אַרְקָא' וגם 'אַרְעָא'!" },
+          { w: "אִלֵּה", root: "אל\"ה", morph: "כינוי רמז לקרוב ברבים", shift: "לצד אִלֵּין / אֵלֶּה", note: "מופיע אחרי שם העצם (שְׁמַיָּא אִלֵּה = השמיים האלה)." }
+        ]
+      },
+      {
+        ref: "בראשית ל\"א, מ\"ז — עדות הגל של לבן הארמי ויעקב:",
+        translation: "תרגום: לבן קרא לו 'יְגַר שָׂהֲדוּתָא' (בארמית: גל העדות), ויעקב קרא לו 'גַּלְעֵד' (בעברית).",
+        words: [
+          { w: "יְגַר", root: "יג\"ר", morph: "שם עצם זכר יחיד, מצב נסמך", shift: "חטיפת תנועה בהברה פתוחה מלעילית", note: "משמעותו: גל אבנים (מקביל ל'גַּל' בעברית)." },
+          { w: "שָׂהֲדוּתָא", root: "שׂה\"ד", morph: "שם עצם מופשט בנקבה (-וּת) + א' היידוע (-תָא)", shift: "שׂ שמאלית (שטרם נעתקה ל-ס')", note: "העדות! שתי המילים הארמיות הקדומות ביותר בתורה." }
+        ]
+      },
+      {
+        ref: "עזרא ה', ט'–י\"א — מתוך איגרות התקופה הפרסית על בניין המקדש:",
+        translation: "תרגום: \"בית זה לבנותו... אנחנו הם עבדיו של אלוה השמיים והארץ\".",
+        words: [
+          { w: "בַּיְתָה", root: "בי\"ת", morph: "שם עצם זכר יחיד מיודע (כתיב ב-ה'!)", shift: "דו-תנועה *ay נשמרה", note: "דוגמה לסינטגמה האופיינית לארמית הרשמית: מושא + ל + מקור!" },
+          { w: "דְנָה", root: "דנ\"ה", morph: "כינוי רמז לקרוב (זה)", shift: "*ḏ > ד", note: "בא כאן אחרי שם העצם (בַּיְתָה דְנָה)." },
+          { w: "לְמִבְנְיָה", root: "בנ\"י", morph: "לְ + מקור פְּעַל בחתימת נקבה/יידוע", shift: "מתועד גם בתעודות מיֵב!", note: "לצד לִבְנֵא (בלי מ' התחילית) ולְמִבְנֵא." },
+          { w: "אֲנַחְנָה", root: "אנחנ\"ה", morph: "כינוי פרוד למדברים (אנחנו)", shift: "טעם מלעילי בגלל תנועה ארוכה סופית", note: "מופיע גם בכתיב אֲנַחְנָא." },
+          { w: "הִמּוֹ", root: "המ\"ו", morph: "כינוי נסתרים (בעזרא!) המשמש כאן כאוגד", shift: "בעזרא הִמּוֹ, בדניאל הִמּוֹן", note: "ההיקרות היחידה במקרא של הִמּוֹ כאוגד (לרוב משמש כמושא!)." },
+          { w: "עַבְדוֹהִי", root: "עב\"ד", morph: "שם ברבים + כינוי הנסתר (-וֹהִי)", shift: "היבדלות: *-ayhu > *-ohu-ohi", note: "עבדיו." }
+        ]
+      },
+      {
+        ref: "דניאל ג', ג'–ד' & ה', י' — הבינוני הסיפורי, כתיב/קרי ואיווי:",
+        translation: "תרגום: \"אז מתכנסים האחשדרפנים... ועומדים... אל יבהילוך רעיוניך!\"",
+        words: [
+          { w: "בֵּאדַיִן", root: "ב + אדין", morph: "תואר הפועל של זמן (אז)", shift: "תלת-תנועה ayi בהברה סופית סגורה", note: "פותח משפט סיפורי בספר דניאל." },
+          { w: "מִתְכַּנְּשִׁין", root: "כנ\"ש", morph: "בניין הִתְפַּעַל, בינוני רבים", shift: "משמש כעבר סיפורי (התכנסו!)", note: "שימוש אופייני מאוד לספר דניאל שהתפתח מהבעת פעולה בו-זמנית." },
+          { w: "אֲחַשְׁדַּרְפְּנַיָּא", root: "מילה שאולה", morph: "שם ברבים מיודע (-ַיָּא)", shift: "שאילה מפרסית עתיקה (שומרי הממלכה)", note: "מדגים את חדירת אוצר המילים הפרסי לארמית הרשמית." },
+          { w: "וְקָיְמִין", root: "קו\"ם", morph: "פְּעַל, בינוני רבים (כתיב: קָאֱמִין!)", shift: "כתיב qā'ămin מול קרי qāyᵉmin", note: "מדגים כי מסורת הניקוד הטברני אינה זהה למסורת הטקסט העיצורי!" },
+          { w: "אַל־יְבַהֲלוּךְ", root: "בה\"ל", morph: "פַּעֵל, עתיד איווי + כינוי נוכח (-ךְ)", shift: "נשילת נו\"ן הרבים והנו\"ן המצעית באיווי!", note: "השווה לחיווי בדנ' ה', ז': יְבַהֲלוּנֵהּ (עם נו\"ן מצעית!)." }
+        ]
+      }
+    ];
+
+    function loadXrayVerse(vIdx) {
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`xray-v-${i}`);
+        b.className = (i === vIdx)
+          ? "btn-royal-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer"
+          : "bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer";
+      }
+      const v = xrayVerses[vIdx];
+      document.getElementById('xray-verse-ref').textContent = v.ref;
+      document.getElementById('xray-verse-translation').textContent = v.translation;
+
+      const strip = document.getElementById('xray-words-strip');
+      strip.innerHTML = v.words.map((item, wIdx) => `
+        <button onclick="inspectXrayWord(${vIdx}, ${wIdx})" id="xw-${wIdx}"
+          class="aramaic-serif text-xl md:text-2xl font-bold px-3.5 py-2 rounded-xl border transition cursor-pointer ${wIdx === 0 ? 'btn-royal-active' : 'bg-white border-[#CEC4A8] text-[#18181B] hover:border-[#1E3A8A]'}">
+          ${item.w}
+        </button>
+      `).join('');
+      inspectXrayWord(vIdx, 0);
+      addMastery(8, 'xray-' + vIdx);
+    }
+
+    function inspectXrayWord(vIdx, wIdx) {
+      const v = xrayVerses[vIdx];
+      v.words.forEach((_, idx) => {
+        const el = document.getElementById(`xw-${idx}`);
+        if (el) {
+          el.className = (idx === wIdx)
+            ? "aramaic-serif text-xl md:text-2xl font-bold px-3.5 py-2 rounded-xl border transition cursor-pointer btn-royal-active"
+            : "aramaic-serif text-xl md:text-2xl font-bold px-3.5 py-2 rounded-xl border transition cursor-pointer bg-white border-[#CEC4A8] text-[#18181B] hover:border-[#1E3A8A]";
+        }
+      });
+      const wordObj = v.words[wIdx];
+      const insp = document.getElementById('xray-inspector');
+      insp.classList.remove('morph-transition');
+      void insp.offsetWidth;
+      insp.classList.add('morph-transition');
+      insp.innerHTML = `
+        <div class="p-3 rounded-lg bg-[#F5F2EB] border border-[#E4DEC9]">
+          <div class="text-xs text-[#52525B] font-medium">תיבה ושורש / מקור</div>
+          <div class="aramaic-serif text-lg font-bold text-[#1E3A8A] mt-0.5">${wordObj.w}</div>
+          <div class="text-xs font-semibold text-[#18181B] mt-0.5">שורש/רכיבים: ${wordObj.root}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[#F5F2EB] border border-[#E4DEC9]">
+          <div class="text-xs text-[#52525B] font-medium">ניתוח מורפולוגי</div>
+          <div class="text-xs font-bold text-[#18181B] mt-1 leading-relaxed">${wordObj.morph}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
+          <div class="text-xs text-[#B45309] font-bold">תהליך הגאים / כתיב וקרי</div>
+          <div class="text-xs text-[#18181B] mt-1 leading-relaxed">${wordObj.shift}</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[#F7FEE7] border border-[#D9F99D]">
+          <div class="text-xs text-[#3F6212] font-bold">משמעות לימודית במאמר</div>
+          <div class="text-xs text-[#18181B] mt-1 leading-relaxed">${wordObj.note}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 4. CHAPTER 3: PHONOLOGY LAB & MOTION GRAPHICS PLAYER
+    // =========================================================
+    const phonemeLabData = [
+      {
+        proto: "*ṯ (ת' רפויה בין-שינית)",
+        old: "ש (ובתל פח'ריה: ס)",
+        official: "ת (בארמית רשמית ומקראית)",
+        hebrew: "שׁ (בעברית וכנענית)",
+        words: [
+          { aram: "תְּלָת", heb: "שָׁלוֹשׁ", meaning: "מספר 3" },
+          { aram: "יְתִב", heb: "יָשַׁב", meaning: "ישב (גם מעתק *w > י!)" },
+          { aram: "תְּבִירָה", heb: "שְׁבוּרָה", meaning: "בינוני סביל נקבה" }
+        ],
+        explanation: "המעתק ת' > ת בארמית הרשמית קשור כנראה בתהליך ריפוי בגדכפ\"ת שהחל בתקופה זו (קאופמן, לרנר, מוראוקה). מבחינה פונטית לא ייתכן שהתפתחה שרשרת *ת' > ש > ת, אלא ה-ש' בארמית הקדומה הייתה רק ייצוג גרפי באלפבית הפיניקי!"
+      },
+      {
+        proto: "*ḏ (ד' רפויה בין-שינית)",
+        old: "ז (ייצוג באלפבית פיניקי)",
+        official: "ד (במקרא אין חילופי ד/ז!)",
+        hebrew: "ז",
+        words: [
+          { aram: "דְּהַב", heb: "זָהָב", meaning: "זהב (עם חטיפת תנועה)" },
+          { aram: "דְּנָה / דָּא", heb: "זֶה / זֹאת", meaning: "כינוי רמז לקרוב" },
+          { aram: "דִּי", heb: "זֶה / אֲשֶׁר", meaning: "כינוי זיקה וקניין" }
+        ],
+        explanation: "בעוד שבתעודות אחרות מהארמית הרשמית (כמו פפירוסי יֵב) עדיין מוצאים חילופי כתיב היסטורי ז/ד (כמו 'זי' לצד 'די'), בארמית המקראית המעתק לד' הושלם ואין חילופי ד/ז!"
+      },
+      {
+        proto: "*ṭ́ (ט' נחצית בין-שינית)",
+        old: "צ",
+        official: "ט",
+        hebrew: "צ",
+        words: [
+          { aram: "טוּר", heb: "צוּר (הר)", meaning: "הר / סלע" },
+          { aram: "קַיִט", heb: "קַיִץ", meaning: "קיץ" },
+          { aram: "נְטַר", heb: "נָצַר", meaning: "שמר" }
+        ],
+        explanation: "העיצור הנחצי *ṭ́ התמזג בארמית הרשמית והמקראית עם ט', ואילו בעברית התמזג עם צ'."
+      },
+      {
+        proto: "*ṣ́ (צ' נחצית צדדית)",
+        old: "ק (כתיב היסטורי: אַרְקָא)",
+        official: "ע (אַרְעָא)",
+        hebrew: "צ (אֶרֶץ)",
+        words: [
+          { aram: "אַרְעָא (ו-אַרְקָא)", heb: "אֶרֶץ", meaning: "בירמיהו י', י\"א שתיהן יחד!" },
+          { aram: "עֲמַר", heb: "צֶמֶר", meaning: "צמר" },
+          { aram: "עָע", heb: "עֵץ", meaning: "עץ (מלווה בהידמות)" }
+        ],
+        explanation: "בירמיהו י', י\"א נשמרה המילה האחת במקרא עם כתיב היסטורי ב-ק' (אַרְקָא) לצד הכתיב הרשמי ב-ע' (מֵאַרְעָא) באותו פסוק!"
+      },
+      {
+        proto: "*ś (שׂ שמאלית)",
+        old: "ש",
+        official: "שׂ וראשית מעתק ל-ס!",
+        hebrew: "שׂ",
+        words: [
+          { aram: "סַתְרֵהּ", heb: "שָׂתַר / הָרַס", meaning: "הרס אותו (עזרא ה', י\"ב)" },
+          { aram: "כַּסְדָּיָא / כַּשְׂדָּיֵא", heb: "כַּשְׂדִּים", meaning: "חילופי שׂ/ס במילה שאולה" },
+          { aram: "אַרְתַּחְשַׁסְתְּא", heb: "אַרְתַּחְשַׁשְׂתְּא", meaning: "עזרא ז', כ\"א מול ד', ח'" }
+        ],
+        explanation: "בארמית המקראית מתועדת ראשיתו של המעתק שׂ > ס (שיהפוך לכללי בארמית המאוחרת)."
+      },
+      {
+        proto: "*w- תחילית (בראש מילה)",
+        old: "י-",
+        official: "י- (למעט מילית החיבור וְ-)",
+        hebrew: "י-",
+        words: [
+          { aram: "יְהַב (< *והב)", heb: "הָבָה (נתן)", meaning: "נתן" },
+          { aram: "יְתִב (< *ות'ב)", heb: "יָשַׁב", meaning: "ישב" },
+          { aram: "וְ- (מילית חיבור)", heb: "וְ-", meaning: "לא נחלש ל-י' כי נתפס כמצעי!" }
+        ],
+        explanation: "המעתק *w תחילית > י התרחש כבר בשמית הצפון-מערבית הקדומה ולכן משותף לעברית ולארמית."
+      }
+    ];
+
+    function selectPhonemeLab(idx) {
+      for (let i = 0; i < 6; i++) {
+        const b = document.getElementById(`ph-btn-${i}`);
+        b.className = (i === idx)
+          ? "btn-royal-active p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer"
+          : "bg-[#F5F2EB] p-2.5 rounded-xl border border-[#E4DEC9] text-center transition cursor-pointer";
+      }
+      const p = phonemeLabData[idx];
+      document.getElementById('phoneme-lab-stage').innerHTML = `
+        <div class="morph-transition space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="bg-white p-3 rounded-xl border border-[#E4DEC9]">
+              <div class="text-xs text-[#52525B]">1. ארמית קדומה (כתב פיניקי)</div>
+              <div class="aramaic-serif text-lg font-bold text-[#18181B] mt-1">${p.old}</div>
+            </div>
+            <div class="bg-[#EFF6FF] p-3 rounded-xl border border-[#BFDBFE]">
+              <div class="text-xs font-bold text-[#1E3A8A]">2. ארמית מקראית (רשמית)</div>
+              <div class="aramaic-serif text-lg font-bold text-[#1E3A8A] mt-1">${p.official}</div>
+            </div>
+            <div class="bg-[#F7FEE7] p-3 rounded-xl border border-[#D9F99D]">
+              <div class="text-xs font-bold text-[#3F6212]">3. מקבילה בעברית מקראית</div>
+              <div class="aramaic-serif text-lg font-bold text-[#3F6212] mt-1">${p.hebrew}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${p.words.map(w => `
+              <div class="bg-white px-3.5 py-2.5 rounded-xl border border-[#E4DEC9] flex items-center justify-between">
+                <div>
+                  <span class="aramaic-serif text-lg font-bold text-[#1E3A8A]">${w.aram}</span>
+                  <span class="text-xs text-[#71717A] mx-1">↔</span>
+                  <span class="aramaic-serif text-base font-semibold text-[#3F6212]">${w.heb}</span>
+                </div>
+                <span class="text-xs text-[#52525B]">${w.meaning}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="text-xs text-[#52525B] pt-1 border-t border-[#E4DEC9]">
+            <strong>ניתוח פונולוגי (פסברג):</strong> ${p.explanation}
+          </div>
+        </div>
+      `;
+      addMastery(5, 'phoneme-' + idx);
+    }
+
+    function toggleNasalLab() {
+      const shelf = document.getElementById('nasal-lab-shelf');
+      shelf.classList.toggle('hidden');
+      addMastery(5, 'nasal-lab');
+    }
+
+    // =========================================================
+    // 5. STEP-BY-STEP MORPHOLOGICAL MOTION GRAPHICS PLAYER
+    // =========================================================
+    const motionTracks = [
+      {
+        name: "התפתחות צורת המדבר בעבר: מן *katabtu אל כִּתְבֵת",
+        steps: [
+          {
+            badge: "שלב 1: צורת המוצא הפרוטו-שמית",
+            phonetic: "*ka - tab - tu",
+            hebrewDisplay: "*כַּתַבְתּוּ",
+            desc: "צורת המוצא המשוחזרת למדבר בעבר בבניין קל, עם תנועה קצרה סופית u."
+          },
+          {
+            badge: "שלב 2: נשילת תנועות קצרות סופיות",
+            phonetic: "*ka - tabt",
+            hebrewDisplay: "*כַּתַבְתּ",
+            desc: "התנועה הקצרה הסופית (u-) נושלת, ונוצר צרור עיצורים בסוף המילה (-bt)."
+          },
+          {
+            badge: "שלב 3: בקיעת צרור העיצורים וריפוי בגדכפ\"ת",
+            phonetic: "*ka - ṭá - bit",
+            hebrewDisplay: "*כַּתָבִת",
+            desc: "תנועת עזר i בוקעת את צרור העיצורים הסופי, והעיצור ב' נרפה אחרי תנועה!"
+          },
+          {
+            badge: "שלב 4: התאפסות תנועה קצרה בהברה פתוחה מלעילית",
+            phonetic: "*kaṭ - bít",
+            hebrewDisplay: "*כַּתְבֵת",
+            desc: "התנועה הקצרה בהברה הפתוחה שלפני הטעם מתאפסת לשווא! (כשפ' הפועל גרונית השלב נעצר כאן: אֲמַרֵת, עֲבַדֵת!)."
+          },
+          {
+            badge: "שלב 5: חוק ההידלדלות (*a > i בהברה סגורה לא מוטעמת)",
+            phonetic: "kit - bēt",
+            hebrewDisplay: "כִּתְבֵת",
+            desc: "תנועת a בהברה הסגורה הלא-מוטעמת מידלדלת ל-i, וקיבלנו את הצורה המקראית: כִּתְבֵת! (ובנסתרת: *katabat > כִּתְבַת)."
+          }
+        ]
+      },
+      {
+        name: "חטיפת תנועות קצרות ותנועת המשקלים הסגוליים (*דַּהַב ⬅ דְּהַב)",
+        steps: [
+          {
+            badge: "שלב 1: צורת היסוד הדו-הברתית",
+            phonetic: "*da - hab",
+            hebrewDisplay: "*דַּהַב",
+            desc: "שתי הברות עם תנועות קצרות a (מקביל ל'זָהָב' בעברית)."
+          },
+          {
+            badge: "שלב 2: הטעם חל על ההברה הסגורה הסופית",
+            phonetic: "*da - háb",
+            hebrewDisplay: "*דַּהַב́",
+            desc: "בארמית המקראית הטעם חל על ההברה הסגורה הסופית, וההברה הראשונה נותרת פתוחה לפני הטעם."
+          },
+          {
+            badge: "שלב 3: חטיפת תנועה קצרה בהברה פתוחה מלעילית",
+            phonetic: "dᵉ - háb",
+            hebrewDisplay: "דְּהַב",
+            desc: "בניגוד לעברית (שבה חלה הארכה קדם-טעמית: זָהָב), בארמית התנועה הקצרה נחטפת לשווא: דְּהַב!"
+          },
+          {
+            badge: "שלב 4: הוספת צורן היידוע (-אָ)",
+            phonetic: "*da - ha - bā́",
+            hebrewDisplay: "דַּהֲבָא",
+            desc: "כשנוסף צורן היידוע המוטעם (-אָ), ההברה השנייה הופכת לפתוחה לפני הטעם ונחטפת, והראשונה נסגרת/משתמרת: דַּהֲבָא!"
+          }
+        ]
+      },
+      {
+        name: "תעלומת סיומת הרבות בנפרד (-ָן): הסבר ח. ילון וקוטשר",
+        steps: [
+          {
+            badge: "שלב 1: המערכת הפרוטו-שמית המקורית (יחידה מול רבות)",
+            phonetic: "Singular: *-at  |  Plural: *-āt",
+            hebrewDisplay: "יחידה: *טָבַת  |  רבות: *טָבָת",
+            desc: "במקור ההבדל בין נקבה יחידה לרבות בנפרד היה באורך התנועה שלפני ה-ת' הסופית (a קצרה מול ā ארוכה)."
+          },
+          {
+            badge: "שלב 2: נשילת ה-ת' הסופית גם ביחידה וגם ברבות!",
+            phonetic: "Singular: *-at > -ā  |  Plural: *-āt > *-ā",
+            hebrewDisplay: "יחידה: טָבָה  |  רבות: *טָבָה (?)",
+            desc: "כפי שתיאר קנטינו גם בניבים ערביים (בנאת > בנאה), נשלה ה-ת' גם ברבות, ונוצרה זהות מסוכנת בין יחידה לרבות!"
+          },
+          {
+            badge: "שלב 3: פתרון הבידול – השאלת הנו\"ן מסיומת הרבים הזכרית (-ִין)",
+            phonetic: "Plural: *-ā + -n (from -īn) > -ān",
+            hebrewDisplay: "יחידה: טָבָה  |  רבות: טָבָן!",
+            desc: "כדי להבחין בין היחידה (טָבָה) לרבות, הוסיפו הדוברים את הנו\"ן מסיומת הרבים הזכרית (טָבִין) ונוצרה הסיומת הארמית -ָן (טָבָן)!"
+          }
+        ]
+      }
+    ];
+
+    let curTrackIdx = 0;
+    let curStepIdx = 0;
+    let motionTimer = null;
+    let motionIntervalMs = 1500;
+
+    function selectMotionTrack(tIdx) {
+      stopMotionPlay();
+      curTrackIdx = tIdx;
+      curStepIdx = 0;
+      for (let i = 0; i < 3; i++) {
+        const b = document.getElementById(`mtrack-${i}`);
+        b.className = (i === tIdx)
+          ? "btn-olive-active text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer"
+          : "bg-[#F5F2EB] text-xs px-3 py-1.5 rounded-xl border border-[#E4DEC9] font-medium transition cursor-pointer";
+      }
+      renderMotionFrame();
+      addMastery(8, 'motion-' + tIdx);
+    }
+
+    function renderMotionFrame() {
+      const track = motionTracks[curTrackIdx];
+      const step = track.steps[curStepIdx];
+      document.getElementById('motion-step-counter').textContent = `שלב ${curStepIdx + 1} מתוך ${track.steps.length} • ${track.name}`;
+      document.getElementById('motion-rule-badge').textContent = step.badge;
+
+      const stage = document.getElementById('motion-word-stage');
+      stage.innerHTML = `
+        <div class="morph-transition space-y-2">
+          <div class="phonetic-mono text-sm font-bold text-[#B45309] bg-[#FFFBEB] px-3 py-1 rounded-full border border-[#FDE68A]">${step.phonetic}</div>
+          <div class="aramaic-serif text-3xl md:text-5xl font-bold text-[#1E3A8A] tracking-wide py-1">${step.hebrewDisplay}</div>
+          <p class="text-xs md:text-sm text-[#18181B] max-w-xl mx-auto leading-relaxed">${step.desc}</p>
+        </div>
+      `;
+
+      const dots = document.getElementById('motion-timeline-dots');
+      dots.innerHTML = track.steps.map((_, idx) => `
+        <button onclick="jumpMotionStep(${idx})" class="h-2.5 rounded-full transition-all cursor-pointer ${idx === curStepIdx ? 'w-8 bg-[#3F6212]' : 'w-2.5 bg-[#CEC4A8]'}"></button>
+      `).join('');
+    }
+
+    function stepMotion(delta) {
+      const track = motionTracks[curTrackIdx];
+      curStepIdx = (curStepIdx + delta + track.steps.length) % track.steps.length;
+      renderMotionFrame();
+    }
+
+    function jumpMotionStep(idx) {
+      stopMotionPlay();
+      curStepIdx = idx;
+      renderMotionFrame();
+    }
+
+    function toggleMotionPlay() {
+      if (motionTimer) {
+        stopMotionPlay();
+      } else {
+        document.getElementById('motion-play-icon').textContent = '⏸';
+        document.getElementById('motion-play-label').textContent = 'השהה';
+        motionTimer = setInterval(() => {
+          const track = motionTracks[curTrackIdx];
+          if (curStepIdx < track.steps.length - 1) {
+            curStepIdx++;
+            renderMotionFrame();
+          } else {
+            curStepIdx = 0;
+            renderMotionFrame();
+          }
+        }, motionIntervalMs);
+      }
+    }
+
+    function stopMotionPlay() {
+      if (motionTimer) {
+        clearInterval(motionTimer);
+        motionTimer = null;
+      }
+      document.getElementById('motion-play-icon').textContent = '▶';
+      document.getElementById('motion-play-label').textContent = 'נגן אנימציה';
+    }
+
+    function setMotionSpeed(ms) {
+      motionIntervalMs = ms;
+      document.getElementById('speed-slow').className = (ms === 2600)
+        ? "btn-olive-active px-2.5 py-1 rounded border border-[#E4DEC9] font-medium cursor-pointer"
+        : "px-2.5 py-1 rounded bg-white border border-[#E4DEC9] font-medium cursor-pointer";
+      document.getElementById('speed-norm').className = (ms === 1500)
+        ? "btn-olive-active px-2.5 py-1 rounded border border-[#E4DEC9] font-medium cursor-pointer"
+        : "px-2.5 py-1 rounded bg-white border border-[#E4DEC9] font-medium cursor-pointer";
+      if (motionTimer) {
+        stopMotionPlay();
+        toggleMotionPlay();
+      }
+    }
+
+    // =========================================================
+    // 6. CHAPTER 4: NOUN 3-STATE SYNTHESIZER
+    // =========================================================
+    let curSynthNoun = 'tab';
+    let curSynthGender = 'ms';
+
+    const synthMatrix = {
+      tab: {
+        label: "השם השלם 'טָב' (טוב)",
+        ms: { abs: "טָב", con: "טָב", emp: "טָבָא", note: "בזכר יחיד: הנפרד והנסמך זהים, והמיודע מקבל סיומת -אָ (הנכתבת באל\"ף ולעיתים בה\"א)." },
+        mp: { abs: "טָבִין", con: "טָבֵי", emp: "טָבַיָּא", note: "בזכר רבים: נפרד ב-ִין (ולעיתים -ִים בהשפעת העברית: מְלָכִים, אֲנָשִׁים), נסמך ב-ֵי, ומיודע ב-ַיָּא." },
+        fs: { abs: "טָבָה", con: "טָבַת", emp: "טָבְתָא", note: "בנקבה יחידה: נפרד ב-ָה (נשילת ה-ת' מן *-at), נסמך משמר את ה-ת' (טָבַת), ומיודע טָבְתָא." },
+        fp: { abs: "טָבָן", con: "טָבָת", emp: "טָבָתָא", note: "בנקבה רבות: שימו לב לצורן הנפרד -ָן (טָבָן) לעומת הנסמך (טָבָת) והמיודע (טָבָתָא)!" }
+      },
+      ksaf: {
+        label: "משקל *פַּעְל (המקביל לסגוליים כֶּסֶף / צֶלֶם)",
+        ms: { abs: "כְּסַף / צְלֵם", con: "כְּסַף / צְלֵם", emp: "כַּסְפָּא / צַלְמָא", note: "קו ייחוד חשוב בארמית המקראית: בנפרד ובנסמך התנועה באות השנייה (כְּסַף), ואילו במיודע התנועה המקורית a חוזרת לאות הראשונה (כַּסְפָּא)!" },
+        mp: { abs: "כַּסְפִּין", con: "צַלְמֵי", emp: "צַלְמַיָּא", note: "ברבים התנועה הקצרה a נשמרת בהברה הסגורה הראשונה." },
+        fs: { abs: "מַלְכָּה", con: "מַלְכַּת", emp: "מַלְכְּתָא", note: "צורת הנקבה מן *malkat." },
+        fp: { abs: "מַלְכָן", con: "מַלְכָת", emp: "מַלְכָתָא", note: "רבות משורש מל\"ך." }
+      },
+      pshar: {
+        label: "משקל *פִּעְל (המקביל לסגוליים פֵּשֶׁר / עֵשֶׂב)",
+        ms: { abs: "עֲשַׂב / תְּקֵל", con: "פְּשַׁר", emp: "פִּשְׁרָא / עִשְׂבָּא", note: "ממשקל *פִּעְל: בנפרד ובנסמך פְּעַל או פְּעֵל (עֲשַׂב, תְּקֵל), ובמיודע צצה התנועה המקורית i: פִּשְׁרָא!" },
+        mp: { abs: "פִּשְׁרִין", con: "פִּשְׁרֵי", emp: "פִּשְׁרַיָּא", note: "תנועת i בהברה הסגורה הראשונה." },
+        fs: { abs: "מִלָּה", con: "מִלַּת", emp: "מִלְּתָא", note: "המילה (מִלְּתָא)." },
+        fp: { abs: "מִלִּין", con: "מִלֵּי", emp: "מִלַּיָּא", note: "מילים." }
+      },
+      tqof: {
+        label: "משקל *פֻּעְל (המקביל לסגוליים תֹּקֶף / כֹּתֶל / רֹגֶז)",
+        ms: { abs: "תְּקֹף / רְגַז", con: "תְּקֹף", emp: "תָּקְפָּא", note: "ממשקל *פֻּעְל: בנפרד פְּעֹל (תְּקֹף, אך גם רְגַז), ובמיודע פָּעְלָא (בקמץ קטן = o/u: תָּקְפָּא)!" },
+        mp: { abs: "כָּתְלִין", con: "כָּתְלֵי", emp: "כָּתְלַיָּא", note: "כָּתְלַיָּא = הכתלים (הקירות)." },
+        fs: { abs: "חָכְמָה", con: "חָכְמַת", emp: "חָכְמְתָא", note: "חוכמה." },
+        fp: { abs: "חָכְמָן", con: "חָכְמָת", emp: "חָכְמָתָא", note: "חוכמות." }
+      }
+    };
+
+    function setSynthNoun(key) {
+      curSynthNoun = key;
+      ['tab', 'ksaf', 'pshar', 'tqof'].forEach(k => {
+        document.getElementById('sn-' + k).className = (k === key)
+          ? "btn-royal-active text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer"
+          : "bg-[#F5F2EB] text-xs p-2 rounded-xl border border-[#E4DEC9] text-right cursor-pointer";
+      });
+      renderSynthOutput();
+      addMastery(5, 'synth-' + key);
+    }
+
+    function setSynthGender(gKey) {
+      curSynthGender = gKey;
+      ['ms', 'mp', 'fs', 'fp'].forEach(k => {
+        document.getElementById('sg-' + k).className = (k === gKey)
+          ? "btn-royal-active text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer"
+          : "bg-[#F5F2EB] text-xs py-1.5 px-2 rounded-lg border border-[#E4DEC9] cursor-pointer";
+      });
+      renderSynthOutput();
+    }
+
+    function renderSynthOutput() {
+      const nounObj = synthMatrix[curSynthNoun];
+      const data = nounObj[curSynthGender];
+      document.getElementById('synth-header-label').textContent = `סינתיסייזר חי: ${nounObj.label}`;
+      const grid = document.getElementById('synth-cards-grid');
+      grid.innerHTML = `
+        <div class="morph-transition bg-white p-4 rounded-xl border border-[#E4DEC9] text-center">
+          <div class="text-xs font-bold text-[#52525B]">1. מצב נפרד (Absolute)</div>
+          <div class="aramaic-serif text-2xl font-bold text-[#18181B] my-2">${data.abs}</div>
+          <div class="text-xs text-[#71717A]">ללא יידוע וללא סומך</div>
+        </div>
+        <div class="morph-transition bg-white p-4 rounded-xl border border-[#E4DEC9] text-center">
+          <div class="text-xs font-bold text-[#52525B]">2. מצב נסמך (Construct)</div>
+          <div class="aramaic-serif text-2xl font-bold text-[#B45309] my-2">${data.con}</div>
+          <div class="text-xs text-[#71717A]">לפני שם עצם סומך</div>
+        </div>
+        <div class="morph-transition bg-[#EFF6FF] p-4 rounded-xl border border-[#BFDBFE] text-center">
+          <div class="text-xs font-bold text-[#1E3A8A]">3. מצב מיודע (Emphatic)</div>
+          <div class="aramaic-serif text-2xl font-bold text-[#1E3A8A] my-2">${data.emp}</div>
+          <div class="text-xs text-[#1E3A8A]">עם סיומת היידוע הארמית</div>
+        </div>
+      `;
+      document.getElementById('synth-linguistic-note').innerHTML = `💡 <strong>הסבר דקדוקי:</strong> ${data.note}`;
+    }
+
+    // =========================================================
+    // 7. CHAPTER 5: VERB MOOD LAB
+    // =========================================================
+    function setVerbMoodLab(mode) {
+      ['ind', 'jus', 'leh'].forEach(k => {
+        const map = { ind: 'indicative', jus: 'jussive', leh: 'lehava' };
+        document.getElementById('vml-' + k).className = (map[k] === mode)
+          ? "btn-royal-active text-xs px-3.5 py-1.5 rounded-xl border border-[#E4DEC9] font-semibold cursor-pointer"
+          : "bg-[#F5F2EB] text-xs px-3.5 py-1.5 rounded-xl border border-[#E4DEC9] font-semibold cursor-pointer";
+      });
+      const stage = document.getElementById('verb-mood-stage');
+      if (mode === 'indicative') {
+        stage.innerHTML = `
+          <div class="morph-transition grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-[#E4DEC9]">
+              <div class="text-xs font-bold text-[#1E3A8A] mb-1">1. עתיד חיווי בנסתרים — שמירת הנו"ן הסופית:</div>
+              <div class="aramaic-serif text-2xl font-bold text-[#18181B] my-1">יִכְתְּבוּן | יְדוּרוּן</div>
+              <p class="text-xs text-[#52525B]">במצב חיווי (Indicative) הרגיל נשמרת הנו"ן הסופית בנסתרים.</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-[#E4DEC9]">
+              <div class="text-xs font-bold text-[#3F6212] mb-1">2. עתיד חיווי + כינוי מושא — הופעת ה"נו"ן המצעית" (-נ-/-נּ-):</div>
+              <div class="aramaic-serif text-2xl font-bold text-[#3F6212] my-1">יְשֵׁיזְבִנָּךְ | יְבַהֲלוּנֵהּ | וּתְדוּשִׁנַּהּ</div>
+              <p class="text-xs text-[#52525B]">בין הפועל בחיווי ובין כינוי המושא מופיעה נו"ן מצעית (שמוצאה מצורת החיזוק *yaqtulan(na), כמו בערבית קלאסית ובעברית "יְכַבְּדָנְנִי").</p>
+            </div>
+          </div>
+        `;
+      } else if (mode === 'jussive') {
+        stage.innerHTML = `
+          <div class="morph-transition grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#FFFBEB] p-4 rounded-xl border border-[#FDE68A]">
+              <div class="text-xs font-bold text-[#B45309] mb-1">1. עתיד איווי בנסתרים — השמטת הנו"ן הסופית!</div>
+              <div class="aramaic-serif text-2xl font-bold text-[#B45309] my-1">יֵאבַדוּ! (יר' י', י"א) | אַל יִשְׁתַּנּוֹ! (דנ' ה', י')</div>
+              <p class="text-xs text-[#18181B]">כאשר העתיד מביע איחול, קללה או צו שלילה עם "אַל" (Jussive), הנו"ן הסופית נופלת!</p>
+            </div>
+            <div class="bg-[#FFFBEB] p-4 rounded-xl border border-[#FDE68A]">
+              <div class="text-xs font-bold text-[#B45309] mb-1">2. עתיד איווי / ציווי + כינוי מושא — היעדר הנו"ן המצעית!</div>
+              <div class="aramaic-serif text-2xl font-bold text-[#B45309] my-1">אַל יְבַהֲלָךְ! | אַל יְבַהֲלוּךְ! | חַבְּלוּהִי!</div>
+              <p class="text-xs text-[#18181B]">באיווי ובציווי חסרה הנו"ן המצעית (וכן נו"ן הרבים): <span class="aramaic-serif font-bold">אַל יְבַהֲלוּךְ</span> (דנ' ה', י') לעומת החיווי <span class="aramaic-serif font-bold">יְבַהֲלוּנֵהּ</span> (דנ' ה', ז')!</p>
+            </div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="morph-transition bg-white p-4 rounded-xl border border-[#E4DEC9] space-y-2">
+            <div class="text-xs font-bold text-[#1E3A8A]">התחילית המיוחדת ל- בגוף שלישי עתיד של השורש הו"י (היה):</div>
+            <div class="aramaic-serif text-2xl md:text-3xl font-bold text-[#1E3A8A]">לֶהֱוֵא (יהיה) • לֶהֱוֹן (יהיו) • לֶהֶוְיָן (תהיינה)</div>
+            <p class="text-xs md:text-sm text-[#52525B] leading-relaxed">
+              מדוע מופיעה כאן התחילית <strong>ל-</strong> במקום התחילית הרגילה <strong>י-</strong>?
+              <strong>הסבר 1:</strong> כדי להבדיל בין הפועל הו"י בנסתר בעתיד ובין השם המפורש (הוי"ה).
+              <strong>הסבר 2 (בלשני-היסטורי):</strong> מוצאה של ה-ל' במילית האיווי הקדומה (המוכרת כבר מארמית עתיקה), שבלהגים המזרחיים (בבלית ומנדאית) התפשטה להבעת חיווי ואיווי כאחד!
+            </p>
+          </div>
+        `;
+      }
+      addMastery(6, 'verb-' + mode);
+    }
+
+    // =========================================================
+    // 8. CHAPTER 6: LOANWORDS FILTER & MASTERY QUIZ
+    // =========================================================
+    const allLoanwords = [
+      { w: "הֵיכְלָא / כָּרְסֵא", src: "akkadian", badge: "אכדית < שומרית", desc: "חדרו לשמית הצפון-מערבית בתקופה קדומה (ekallu < é-gal, kussû < GU.ZA)." },
+      { w: "סְגַן / פֶּחָה / נִכְסִין", src: "akkadian", badge: "אכדית", desc: "מונחי מינהל, שלטון ורכוש שחדרו לארמית הרשמית." },
+      { w: "עֲבַר נַהֲרָא / בְּעֵל טְעֵם", src: "akkadian", badge: "בבואה מאכדית", desc: "תרגומי שאילה (Calques) מאכדית: eber nāri (שם מחוז) ו-bēl ṭēmi (פקיד)." },
+      { w: "דָּת (=משפט)", src: "persian", badge: "פרסית", desc: "חוק/משפט המלך הפרסי (ומכאן חדרה גם לעברית של ימי בית שני)." },
+      { w: "פַּרְשֶׁגֶן / פִּתְגָם", src: "persian", badge: "פרסית", desc: "פַּרְשֶׁגֶן = העתק; פִּתְגָם = מילה, דבר, צו." },
+      { w: "קִיתָרֹס / פְּסַנְתְּרִין / סוּמְפֹּנְיָה", src: "greek", badge: "יוונית", desc: "מונחי מוסיקה וכלי נגינה המזדמנים בספר דניאל פרק ג'." },
+      { w: "כָּרוֹזָא", src: "greek", badge: "חורית (אסיה המערבית)", desc: "פעם נחשבה למילה יוונית, אך כנראה מוצאה מאסיה המערבית והיא חורית (שפר)!" },
+      { w: "מִנְחָה / נִיחוֹחִין / שָׁפְטִין", src: "hebrew", badge: "עברית", desc: "מונחי דת ומשפט (שימו לב: שָׁפְטִין ב-ש' במקום *תָּפְטִין הארמית!)." }
+    ];
+
+    function filterLoanwords(cat) {
+      ['all', 'akkadian', 'persian', 'greek', 'hebrew'].forEach(c => {
+        document.getElementById('lw-' + c).className = (c === cat)
+          ? "btn-royal-active text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer"
+          : "bg-[#F5F2EB] text-xs px-3 py-1 rounded-lg border border-[#E4DEC9] cursor-pointer";
+      });
+      const list = cat === 'all' ? allLoanwords : allLoanwords.filter(x => x.src === cat);
+      document.getElementById('loanwords-grid').innerHTML = list.map(item => `
+        <div class="morph-transition parchment-box p-3.5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-white border border-[#E4DEC9] text-[#1E3A8A]">${item.badge}</span>
+            <div class="aramaic-serif text-lg font-bold text-[#18181B] mt-2">${item.w}</div>
+          </div>
+          <p class="text-xs text-[#52525B] mt-1.5 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+      addMastery(4, 'loan-' + cat);
+    }
+
+    // 6-Question Academic Diagnostic Quiz
+    const masteryQuestions = [
+      {
+        q: "1. מה מוכיחה הצורה 'אַרְקָא' לצד 'מֵאַרְעָא' באותו פסוק בירמיהו י', י\"א?",
+        opts: [
+          "שההגה הפרוטו-שמי *ṣ́ (צ') נמסר בארמית הקדומה ע\"י ק' (כתיב היסטורי: אַרְקָא) ובארמית הרשמית נעתק ל-ע' (אַרְעָא).",
+          "שחל מעתק פונטי ישיר מן ק' אל ע' בארמית המקראית.",
+          "ש'אַרְקָא' שאולה מיוונית ואילו 'אַרְעָא' שאולה מפרסית."
+        ],
+        correct: 0,
+        explain: "מדויק! מבחינה פונטית לא ייתכן מעתק צ' > ק > ע, אלא ה-ק' ב'אַרְקָא' היא כתיב היסטורי מהתקופה שבה השתמשו באלפבית הפיניקי."
+      },
+      {
+        q: "2. אילו שתי תופעות תחביריות בארמית המקראית מעידות לדעת י. קוטשר על זיקתה לארמית המזרחית?",
+        opts: [
+          "מקום המושא במשפט חופשי (והפועל נוטה לבוא בסוף בהשפעת האכדית), ומילית המושא 'יָת' נדירה ביותר לעומת 'לְ-'.",
+          "שימוש קבוע בוי\"ו ההיפוך ובמילית המושא 'אֶת'.",
+          "איבוד כוחו של צורן היידוע (-אָ) והיעלמות הסמיכות."
+        ],
+        correct: 0,
+        explain: "מצוין! בארמית העתיקה ובלהגים המערביים סדר המילים המועדף הוא פועל–נושא–מושא ומילית המושא לפני כינויים היא 'יָת', ואילו בארמית המקראית הסדר חופשי ו'יָת' מופיעה רק פעם אחת (יָתְהוֹן)."
+      },
+      {
+        q: "3. כיצד מסבירים ח. ילון וי. קוטשר את סיומת הרבות בנפרד '-ָן' (כגון טָבָן) בארמית?",
+        opts: [
+          "לאחר נשילת ה-ת' הסופית הן ביחידה (*-at > -ā) והן ברבות (*-āt > *-ā), נוספה הנו\"ן מסיומת הרבים הזכרית (-ִין) כדי להבחין בין יחידה לרבות.",
+          "זוהי שאילה ישירה מן השפה הפרסית העתיקה.",
+          "הנו\"ן היא שריד של תופעת האנפוף במקום דגש חזק."
+        ],
+        correct: 0,
+        explain: "כל הכבוד! נשילת ה-ת' יצרה זהות בין היחידה לרבות, והשאלת ה-נ' מסיומת הרבים הזכרית פתרה את הדו-משמעות."
+      },
+      {
+        q: "4. במה נבדלת המסורת הטברנית של הארמית המקראית מן המסורת הבבלית שלה?",
+        opts: [
+          "המסורת הטברנית נקייה מהשפעת דקדוקו של תרגום אונקלוס על תצורת הפועל, בעוד שבמסורת הבבלית ניכרת השפעת אונקלוס.",
+          "במסורת הטברנית אין כלל הבדלים בין כתיב לקרי.",
+          "במסורת הטברנית לא חלים כללי בגדכפ\"ת כלל."
+        ],
+        correct: 0,
+        explain: "נכון מאוד! המסורת הטברנית שמרה על תצורת פועל נקייה מהשפעת אונקלוס, אף שלעיתים ניכרת בה השפעה פונולוגית עברית כמו הארכת תנועות בהפסק."
+      },
+      {
+        q: "5. כיצד מבחינה הארמית המקראית בין עתיד חיווי (Indicative) לעתיד איווי (Jussive) בנסתרים ובלפני כינויי מושא?",
+        opts: [
+          "בחיווי נשמרת הנו\"ן הסופית (יִכְתְּבוּן) והנו\"ן המצעית לפני כינוי (יְבַהֲלוּנֵהּ), ואילו באיווי הן נשמטות (יֵאבַדוּ, אַל יְבַהֲלוּךְ).",
+          "בחיווי משתמשים בתחילית ל- ובאיווי בתחילית י-.",
+          "אין כל הבחנה בין חיווי לאיווי בארמית המקראית."
+        ],
+        correct: 0,
+        explain: "מדויק להפליא! ההבחנה בין חיווי לאיווי משתמרת בבירור בארמית המקראית."
+      },
+      {
+        q: "6. מהו ההסבר הכפול לצורות הנראות ארמיות בשירות המקראיות הקדומות (כגון 'אָזְלַת', 'מָחֲקָה', 'יְתַנּוּ' בשירת דבורה)?",
+        opts: [
+          "הקרבה הגיאוגרפית של צפון א\"י לממלכות ארם בסוריה, או היותן שרידים ממוצא כנעני-ארמי משותף ששרדו בעברית במסורת השירה.",
+          "עריכה מאוחרת של שירת דבורה בימי בית שני בבבל.",
+          "שאילה מן הלהגים הערביים של מדבר סיני."
+        ],
+        correct: 0,
+        explain: "מושלם! השלמת את כל 6 שאלות הליבה של השיעור!"
+      }
+    ];
+
+    let curQuizIdx = 0;
+    function renderMasteryQuiz() {
+      const item = masteryQuestions[curQuizIdx];
+      document.getElementById('quiz-progress-badge').textContent = `שאלה ${curQuizIdx + 1} מתוך ${masteryQuestions.length}`;
+      document.getElementById('mastery-quiz-stage').innerHTML = `
+        <div class="morph-transition space-y-3">
+          <div class="text-sm md:text-base font-bold text-[#18181B]">${item.q}</div>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <button onclick="checkMasteryAnswer(${oIdx})" class="w-full text-right text-xs md:text-sm p-3.5 rounded-xl bg-white border border-[#E4DEC9] hover:border-[#1E3A8A] transition font-medium cursor-pointer">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="mastery-quiz-feedback" class="hidden p-3.5 rounded-xl text-xs md:text-sm"></div>
+        </div>
+      `;
+    }
+
+    function checkMasteryAnswer(selectedIdx) {
+      const item = masteryQuestions[curQuizIdx];
+      const fb = document.getElementById('mastery-quiz-feedback');
+      fb.classList.remove('hidden');
+      if (selectedIdx === item.correct) {
+        fb.className = "p-3.5 rounded-xl text-xs md:text-sm bg-[#F7FEE7] border border-[#D9F99D] text-[#3F6212] font-medium morph-transition";
+        fb.innerHTML = `✅ ${item.explain} <div class="mt-2"><button onclick="nextMasteryQuestion()" class="px-3 py-1 rounded-lg bg-[#3F6212] text-white text-xs font-bold cursor-pointer">${curQuizIdx < masteryQuestions.length - 1 ? 'לשאלה הבאה ⬅' : 'סיים שאלון מסכם 🎉'}</button></div>`;
+        addMastery(10, 'mquiz-' + curQuizIdx);
+      } else {
+        fb.className = "p-3.5 rounded-xl text-xs md:text-sm bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] font-medium morph-transition";
+        fb.innerHTML = `נסה שוב — חזור אל הכרטיסייה המתאימה בפרק ובדוק את ההבחנה המדויקת.`;
+      }
+    }
+
+    function nextMasteryQuestion() {
+      if (curQuizIdx < masteryQuestions.length - 1) {
+        curQuizIdx++;
+        renderMasteryQuiz();
+      } else {
+        document.getElementById('mastery-quiz-stage').innerHTML = `
+          <div class="morph-transition text-center py-4 space-y-2">
+            <div class="text-lg font-bold text-[#3F6212]">השלמת בהצלחה את כל מסלול הלימוד בשיעור 1!</div>
+            <p class="text-xs md:text-sm text-[#52525B]">עברת על כל 6 פרקי המאמר של פרופ' שמואל פסברג, התנסית במעבדות ה-X-Ray, בנגני האנימציה המורפולוגיים ובסינתיסייזר נטיית השם.</p>
+            <button onclick="curQuizIdx=0; renderMasteryQuiz();" class="mt-2 px-4 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold cursor-pointer">התחל סבב שאלות מחדש</button>
+          </div>
+        `;
+      }
+    }
+
+    // Initialize everything on DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.reveal-section').forEach(sec => sectionObserver.observe(sec));
+      selectPeriodTab(1);
+      switchArtifact(0);
+      loadXrayVerse(0);
+      selectPhonemeLab(0);
+      selectMotionTrack(0);
+      renderSynthOutput();
+      setVerbMoodLab('indicative');
+      filterLoanwords('all');
+      renderMasteryQuiz();
+    });
+  </script>
+</body>
+</html>
