@@ -66,7 +66,7 @@
     <!-- TAB 1: LEARN -->
     <section id="tab-learn" class="tab-panel active" role="tabpanel">
       <div class="topic-pills" role="tablist" aria-label="נושאי הלימוד">
-        <button class="pill-btn active" data-topic="overview">מבנה הבוחן ושיטת פיצוח</button>
+        <button class="pill-btn active" data-topic="overview">מבנה הבוחן, בסיס וכינויים</button>
         <button class="pill-btn" data-topic="nouns">נטיית השם והסמיכות</button>
         <button class="pill-btn" data-topic="suffixes">הכינויים החבורים + 20 המילים</button>
         <button class="pill-btn" data-topic="phonology">משקלים, סגוליים והגה</button>
@@ -125,10 +125,13 @@
           </article>
         </div>
 
-        <!-- Visual Decision Flowchart (Pure HTML/CSS) -->
+        <!-- Visual Overview of Noun Base & Possessive Suffixes -->
         <article class="card mt-24 reveal">
-          <div class="card-tag">תרשים זרימה ויזואלי</div>
-          <h3>אלגוריתם פיצוח כל מילה בבוחן</h3>
+          <div class="card-tag">עקרון יסוד · בסיס השם והכינויים החבורים</div>
+          <h3>איך פועלים בסיס השם והכינויים החבורים</h3>
+          <p class="muted" style="max-width:72ch;margin-block-start:6px;">
+            כל שם בארמית נבחן לפי שני מאפיינים: <strong>סוג הבסיס</strong> (הקובע אם תנועותיו נשמרות או משתנות בנטייה) ו<strong>סיום הבסיס הדקדוקי בנסמך</strong> — עיצור או תנועה (הקובע איזו סדרת כינויים חבורים מוצמדת אליו).
+          </p>
           <div class="vflow-tree mt-16">
             <div class="vflow-root">מילה בארמית מקראית (שם עצם / תואר)</div>
             <div class="vflow-connector-down" aria-hidden="true">↓</div>
@@ -254,19 +257,25 @@
         <div class="card reveal">
           <div class="card-header-row">
             <div>
-              <div class="card-tag">שיעור ו׳ · מעבדה אינטראקטיבית</div>
+              <div class="card-tag">שיעור ו׳ · מעבדה אינטראקטיבית (22 מילים)</div>
               <h3>מחבר הכינויים החבורים</h3>
-              <p class="muted">בחרו שם עצם וגוף כדי לראות את הצורה המנוקדת, התרגום והנימוק המורפולוגי.</p>
+              <p class="muted">בחרו שם עצם וגוף כדי לראות את הצורה המנוקדת, התרגום והנימוק — או הפעילו מצב ניחוש עצמי ובדקו את עצמכם בלחיצה.</p>
             </div>
-            <div class="segmented" id="corpusToggle">
-              <button class="seg-btn active" data-corpus="daniel">ספר דניאל (<span dir="ltr">-כֹון / -הֹון</span>)</button>
-              <button class="seg-btn" data-corpus="ezra">ספר עזרא (<span dir="ltr">-כֹם / -הֹם</span>)</button>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <label class="switch-label" style="font-size:14px;">
+                <input type="checkbox" id="builderGuessToggle" />
+                <span>מצב ניחוש עצמי (הסתר עד לחיצה)</span>
+              </label>
+              <div class="segmented" id="corpusToggle">
+                <button class="seg-btn active" data-corpus="daniel">ספר דניאל (<span dir="ltr">-כֹון / -הֹון</span>)</button>
+                <button class="seg-btn" data-corpus="ezra">ספר עזרא (<span dir="ltr">-כֹם / -הֹם</span>)</button>
+              </div>
             </div>
           </div>
 
           <div class="builder-grid">
             <div class="builder-controls">
-              <label class="field-label">1. בחרו מילת בסיס:</label>
+              <label class="field-label">1. בחרו מילת בסיס (22 מילים מתרגול הכיתה ומהטבלאות):</label>
               <div class="chip-group" id="builderWordChips"></div>
 
               <label class="field-label mt-16">2. בחרו גוף:</label>
@@ -331,32 +340,51 @@
 
       <!-- Topic 4: Phonology & Noun Patterns -->
       <div class="topic-content" id="topic-phonology">
-        <div class="grid grid-2">
+        <!-- 1. TOP: Interactive & Visually Hierarchical Patterns Explorer -->
+        <article class="card reveal">
+          <div class="card-header-row">
+            <div>
+              <div class="card-tag">שיעורים ג׳–ו׳ · מהם המשקלים ואיך הם נוטים בפועל</div>
+              <h3>סייר המשקלים והדגמים המלעיליים בארמית מקראית</h3>
+              <p class="muted">סננו לפי סוג המשקל ולחצו על כל מילה בתוך הכרטיס כדי לראות מיד את מעבר הנטייה שלה (נפרד ← מיודע ← רבים ← עם כינוי).</p>
+            </div>
+            <div class="segmented" id="patternViewToggle">
+              <button class="seg-btn active" data-view="cards">כרטיסים אינטראקטיביים</button>
+              <button class="seg-btn" data-view="table">טבלה מרוכזת</button>
+            </div>
+          </div>
+
+          <div class="chip-group mt-16" id="patternGroupFilter"></div>
+          <div class="mt-16" id="patternsExplorerStage"></div>
+        </article>
+
+        <!-- 2. BOTTOM OF SEGOLATES: Interactive Derivation Lab & Split Diagram (LTR English Chains!) -->
+        <div class="grid grid-2 mt-24">
           <article class="card reveal">
-            <div class="card-tag">שיעור ד׳ · מעבדה אינטראקטיבית</div>
-            <h3>מכונת המשקלים הסגוליים (<span class="en">qaṭl, qiṭl, quṭl</span>)</h3>
-            <p class="muted">בחרו שם סגולי וראו כיצד התנועה המקורית מתגלה מחדש ביידוע ובכינוי החבור.</p>
+            <div class="card-tag">שיעור ד׳ · מעבדת השתלשלות (רקע היסטורי)</div>
+            <h3>איך נוצרו המשקלים הסגוליים (<span class="en" dir="ltr">qaṭl, qiṭl, quṭl</span>)</h3>
+            <p class="muted">בחרו שם סגולי וראו משמאל לימין את שלבי ההיווצרות ואת חשיפת התנועה המקורית ביידוע ובכינוי.</p>
             <div class="chip-group mt-16" id="segolateChips"></div>
             <div class="segolate-stage mt-16" id="segolateStage"></div>
           </article>
 
           <!-- Visual Segolate Comparison Diagram -->
           <article class="card card-pastel-cornflower reveal">
-            <div class="card-tag">דיאגרמת התפצלות</div>
-            <h3>סגוליים בעברית מול ארמית</h3>
+            <div class="card-tag">דיאגרמת התפצלות · עברית מול ארמית</div>
+            <h3>למה צורת הנפרד שונה מצורת היידוע?</h3>
             <div class="vflow-tree mt-16">
-              <div class="vflow-root">צורה שמית קדומה: <span class="en">*kaspu → *kasp</span></div>
+              <div class="vflow-root">צורה שמית קדומה: <span class="en" dir="ltr">*kaspu → *kasp</span></div>
               <div class="vflow-connector-down" aria-hidden="true">↓ פירוק צרור עיצורים</div>
               <div class="vflow-split-2">
                 <div class="vsub-card">
                   <span class="vsub-tag tag-dark">עברית (טעם מלעילי)</span>
-                  <p>1. תנועת עזר: <span class="en">*kásɛp</span></p>
+                  <p>1. תנועת עזר: <span class="en" dir="ltr">*kasp → *kásɛp</span></p>
                   <p>2. הידמות תנועות: <span class="aramaic">כֶּסֶף</span></p>
                   <p class="tiny-muted">הטעם נשאר בהברה הראשונה</p>
                 </div>
                 <div class="vsub-card">
                   <span class="vsub-tag tag-purple">ארמית (טעם מלרעי)</span>
-                  <p>1. מעבר טעם לסוף: <span class="en">*kasáp</span></p>
+                  <p>1. מעבר טעם לסוף: <span class="en" dir="ltr">*kasp → *kasáp</span></p>
                   <p>2. חיטוף פרי-טוני: <span class="aramaic">כְּסַף</span></p>
                   <p>3. ביידוע/כינוי חוזר הגזע: <span class="aramaic">כַּסְפָּא, כַּסְפִּי</span></p>
                 </div>
@@ -365,78 +393,9 @@
           </article>
         </div>
 
-        <!-- Comprehensive Patterns Table -->
+        <!-- 3. Consonant Shifts & Sound Phenomena Table -->
         <article class="card mt-24 reveal">
-          <div class="card-tag">טבלת משקלים מורכבים ודגמים מלעיליים</div>
-          <h3>מפת המשקלים בארמית מקראית ונטייתם</h3>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr><th>קבוצת המשקל</th><th>מאפיין דקדוקי בנטייה</th><th>נפרד (יחיד)</th><th>מיודע / רבים / כינוי</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>סגוליים רגילים (<span class="en">qaṭl / qiṭl / quṭl</span>)</td>
-                  <td>בנפרד מלרע עם שווא/חטף; ביידוע ובכינוי מתגלה <span class="en">a / i / u</span>; ברבים בגדכפ״ת רפה</td>
-                  <td class="aramaic">כְּסַף, סְפַר, כְּתַל, תְּקֹף, טְפַר</td>
-                  <td class="aramaic">כַּסְפָּא, סִפְרֹוהִי, כֻּתְלְהֹון, תָּקְפָּא, טִפְרַיַּהּ</td>
-                </tr>
-                <tr>
-                  <td>סגוליים מלעיליים חריגים (על דרך העברית)</td>
-                  <td>מופיעים בנפרד במלעיל סגולי, אך בנטייה חוזרים לבסיס הקדום (וברבים כ/פ רפה!)</td>
-                  <td class="aramaic">מֶלֶךְ, אֶבֶן, אֶלֶף, חֵלֶם, צֶלֶם, טַעַם, קֶרֶן</td>
-                  <td class="aramaic">מַלְכָּא / מַלְכִין, אַבְנָא, אַלְפִין, חֶלְמָא, צַלְמָא, קַרְנָא</td>
-                </tr>
-                <tr>
-                  <td>משקל <span class="en">qāl</span> (דו-עיצוריים בתנועת <span class="en">ā</span>)</td>
-                  <td>אין מעתק כנעני (<span class="en">ā</span> לא הופכת ל־<span class="en">ō</span>); הקמץ קיים תמיד</td>
-                  <td class="aramaic">טָב, קָל, דָּר, אָת, שָׁק</td>
-                  <td class="aramaic">טָבָא / טָבִין / טָבְתָא, קָלָא, דָּרִין</td>
-                </tr>
-                <tr>
-                  <td>משקל <span class="en">qVṭāl</span></td>
-                  <td>חיטוף התנועה הראשונה + שימור הקמץ הארוך בהברה השנייה</td>
-                  <td class="aramaic">אֱלָהּ, אֱנָשׁ, שְׁלָם, לִשָּׁן, אֶדְרָע</td>
-                  <td class="aramaic">אֱלָהָא / אֱלָהִין, אֲנָשָׁא, לִשָּׁנַיָּא, דְּרָעֹוהִי</td>
-                </tr>
-                <tr>
-                  <td>משקל <span class="en">qāṭil</span> (בינוני פעיל ושמות מקצוע)</td>
-                  <td>קמץ קיים בראשונה; הצירי/פתח הקצר נחטף בהברה פתוחה בנטייה</td>
-                  <td class="aramaic">סָפַר (סופר), כָּתֵב, יָעֵט, כָּהֵן</td>
-                  <td class="aramaic">סָפְרָא / סָפְרַיָּא, כָּתְבִין, כָּהֲנַיָּא</td>
-                </tr>
-                <tr>
-                  <td>משקל <span class="en">quṭlān</span></td>
-                  <td>תנועת <span class="en">u/o</span> בראשונה וקמץ קיים בסיומת <span class="aramaic">-ָן</span></td>
-                  <td class="aramaic">שָׁלְטָן, דָּכְרָן, פּוּלְחָן</td>
-                  <td class="aramaic">שָׁלְטָנָא / שָׁלְטָנַיָּא, דָּכְרָנַיָּא</td>
-                </tr>
-                <tr>
-                  <td>סיומת הפשטה <span class="aramaic">-וּ</span> (נקבה)</td>
-                  <td>בנסמך ובמיודע תי״ו (<span class="aramaic">-וּת</span>); ברבות הוי״ו הופכת לעיצור (<span class="aramaic">-ְוָן</span>)</td>
-                  <td class="aramaic">מַלְכוּ, גָּלוּ, שָׂהֲדוּ</td>
-                  <td class="aramaic">מַלְכוּתָא / מַלְכְוָן / מַלְכְוָתָא, גָּלוּתָא / גָּלְוָן</td>
-                </tr>
-                <tr>
-                  <td>סיומת ייחוס <span class="aramaic">-ָי</span> (<span class="en">-āy</span>)</td>
-                  <td>שמות עמים ותארים; במיודע רבים סיומת <span class="aramaic">-ָיֵא / -ָאֵא</span></td>
-                  <td class="aramaic">כַּשְׂדָּי, קַדְמָי, יְהוּדָי</td>
-                  <td class="aramaic">כַּשְׂדָּיָא / כַּשְׂדָּאָה, כַּשְׂדָּיִין, כַּשְׂדָּיֵא, יְהוּדָיֵא</td>
-                </tr>
-                <tr>
-                  <td>הרחבת שורש (ה״א / ו״ו / הכפלה)</td>
-                  <td>שמות קצרים או מיוחדים מתרחבים ברבים</td>
-                  <td class="aramaic">שֻׁם, אַב, אַרְיֵה, רַב</td>
-                  <td class="aramaic">שְׁמָהָן, אֲבָהָן, אַרְיָוָן / אַרְיָוָתָא, רַבְרְבִין / רַבְרְבָן</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </article>
-
-        <!-- Consonant Shifts & Sound Phenomena Table -->
-        <article class="card mt-24 reveal">
-          <div class="card-tag">רקע פונולוגי · שיעור ב׳</div>
+          <div class="card-tag">רקע פונולוגי משלים · שיעור ב׳</div>
           <h3>מעתקי העיצורים ותופעות הגה משלימות</h3>
           <div class="table-wrap">
             <table class="data-table">
@@ -444,10 +403,10 @@
                 <tr><th>תופעה / מעתק</th><th>עברית</th><th>ארמית</th><th>דוגמאות מהקורס</th></tr>
               </thead>
               <tbody>
-                <tr><td>מעתק ד׳אל (<span class="en">*ḏ</span>)</td><td>ז</td><td>ד</td><td class="aramaic">דְּהַב (זהב), דָּא (זו), דְּכַר (זכר), אֶדְרָע (זרוע), אֻדְנִין (אוזניים), מַדְבַּח (מזבח)</td></tr>
-                <tr><td>מעתק ת׳א (<span class="en">*ṯ</span>)</td><td>שׁ</td><td>ת</td><td class="aramaic">תְּלָת (שלוש), תְּרַע (שער), תּוֹר (שור), תְּלַג (שלג), יְתִב (ישב), תּוּב (שוב), עַתִּיר (עשיר)</td></tr>
-                <tr><td>מעתק ט׳א נחצי (<span class="en">*ṯ̣</span>)</td><td>צ</td><td>ט</td><td class="aramaic">טוּר (צור/הר), קַיִט (קיץ), עֵטָא (עצה), יָעֵט (יועץ), טְפַר (ציפורן), נְטַר (נצר)</td></tr>
-                <tr><td>מעתק ד׳אד נחצי (<span class="en">*ḍ</span>)</td><td>צ</td><td>ע</td><td class="aramaic">אֲרַע (ארץ), עֲמַר (צמר), עֲלַע (צלע), עָן (צאן), רְעוּ (רצון), אָע (*עע ← עץ, היבדלות!)</td></tr>
+                <tr><td>מעתק ד׳אל (<span class="en" dir="ltr">*ḏ</span>)</td><td>ז</td><td>ד</td><td class="aramaic">דְּהַב (זהב), דָּא (זו), דְּכַר (זכר), אֶדְרָע (זרוע), אֻדְנִין (אוזניים), מַדְבַּח (מזבח)</td></tr>
+                <tr><td>מעתק ת׳א (<span class="en" dir="ltr">*ṯ</span>)</td><td>שׁ</td><td>ת</td><td class="aramaic">תְּלָת (שלוש), תְּרַע (שער), תּוֹר (שור), תְּלַג (שלג), יְתִב (ישב), תּוּב (שוב), עַתִּיר (עשיר)</td></tr>
+                <tr><td>מעתק ט׳א נחצי (<span class="en" dir="ltr">*ṯ̣</span>)</td><td>צ</td><td>ט</td><td class="aramaic">טוּר (צור/הר), קַיִט (קיץ), עֵטָא (עצה), יָעֵט (יועץ), טְפַר (ציפורן), נְטַר (נצר)</td></tr>
+                <tr><td>מעתק ד׳אד נחצי (<span class="en" dir="ltr">*ḍ</span>)</td><td>צ</td><td>ע</td><td class="aramaic">אֲרַע (ארץ), עֲמַר (צמר), עֲלַע (צלע), עָן (צאן), רְעוּ (רצון), אָע (*עע ← עץ, היבדלות!)</td></tr>
                 <tr><td>ה״א מרחיבת שורש ושיכול</td><td>רו״ץ / שער</td><td>רה״ט / תְּרַע</td><td class="aramaic">רְהַט (רץ), שְׁמָהָן (שמות), אֲבָהָן (אבות), תְּרַע (שיכול עיצורים מ־*תערא = שער)</td></tr>
               </tbody>
             </table>
@@ -509,7 +468,7 @@
               <span class="vsub-tag tag-purple">אזור 1 · תחום המדבר (קרוב)</span>
               <h4>כאן אצלי</h4>
               <p class="aramaic">דְּנָה · דָּא · אִלֵּין / אֵלֶּה</p>
-              <p class="tiny-muted">דיפטונג מקורי <span class="en">*illayn</span> שהתכווץ ל־<span class="aramaic">אִלֵּן</span> או התפרק</p>
+              <p class="tiny-muted">דיפטונג מקורי <span class="en" dir="ltr">*illayn</span> שהתכווץ ל־<span class="aramaic">אִלֵּן</span> או התפרק</p>
             </div>
             <div class="zone-arrow" aria-hidden="true">←</div>
             <div class="zone-card box-cornflower">
@@ -526,6 +485,40 @@
               <p class="tiny-muted">למשל: <span class="aramaic">הוּא צַלְמָא</span> (הצלם ההוא), <span class="aramaic">מַלְכַיָּא אִנּוּן</span> (המלכים ההם)</p>
             </div>
           </div>
+        </article>
+
+        <!-- Interactive Self-Check 1: 20 Demonstrative Cards -->
+        <article class="card mt-24 reveal">
+          <div class="card-header-row">
+            <div>
+              <div class="card-tag">תרגול עצמי אינטראקטיבי · כינויי רמז (20 מילים)</div>
+              <h3>נחשו את כינוי הרמז המתאים ולחצו לחשיפה</h3>
+              <p class="muted">התבוננו בשם ובסימון המרחק (קרוב / רחוק), חישבו איזה כינוי רמז מתאים לו והיכן הוא עומד, ולחצו על הכרטיס לבדיקה עצמית.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="demoRevealAllBtn">חשוף הכל</button>
+              <button class="btn btn-outline btn-sm" id="demoHideAllBtn">הסתר הכל</button>
+              <button class="btn btn-outline btn-sm" id="demoShuffleBtn">ערבב סדר</button>
+            </div>
+          </div>
+          <div class="selfcheck-grid mt-16" id="demoSelfCheckGrid"></div>
+        </article>
+
+        <!-- Interactive Self-Check 2: 20 Independent Personal Pronoun Cards -->
+        <article class="card mt-24 reveal">
+          <div class="card-header-row">
+            <div>
+              <div class="card-tag">תרגול עצמי אינטראקטיבי · כינויי הגוף הפרודים (20 צורות)</div>
+              <h3>התאימו את כינוי הגוף הפרוד ולחצו לחשיפה</h3>
+              <p class="muted">ראו את הפועל או השם המוטה (למשל "הלכתם", <span class="aramaic">בָּתֹּוהִי</span>, <span class="aramaic">אֱלָהַנָא</span>), נחשו את כינוי הגוף הפרוד התואם לו בארמית ולחצו על הכרטיס.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="pronRevealAllBtn">חשוף הכל</button>
+              <button class="btn btn-outline btn-sm" id="pronHideAllBtn">הסתר הכל</button>
+              <button class="btn btn-outline btn-sm" id="pronShuffleBtn">ערבב סדר</button>
+            </div>
+          </div>
+          <div class="selfcheck-grid mt-16" id="pronSelfCheckGrid"></div>
         </article>
       </div>
 

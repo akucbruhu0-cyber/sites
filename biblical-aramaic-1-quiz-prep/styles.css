@@ -757,7 +757,154 @@ h4 { font-size: 18px; }
   text-align: start;
 }
 
-/* Segolate Stage */
+.builder-result.guess-hidden {
+  cursor: pointer;
+}
+
+.builder-guess-prompt {
+  padding: 28px 16px;
+  border: 1.5px dashed rgba(220, 194, 249, 0.5);
+  border-radius: var(--r20);
+  margin-block-start: 14px;
+  color: var(--lavender);
+  font-weight: 700;
+  font-size: 17px;
+  transition: background-color 150ms var(--ease-out);
+}
+.builder-result.guess-hidden:hover .builder-guess-prompt {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Interactive Patterns Explorer */
+.patterns-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.pattern-card {
+  border-radius: var(--r30);
+  padding: 22px;
+  border: 1.5px solid var(--lightGrey);
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.pattern-card.tone-cornflower { background: #F4F7FF; border-color: #C7D7FF; }
+.pattern-card.tone-flamingo   { background: #FFF5F5; border-color: #F5BDBD; }
+.pattern-card.tone-lavender   { background: #F8F3FE; border-color: #DFC8FA; }
+.pattern-card.tone-eggshell   { background: #FAF9EE; border-color: #E2DFBF; }
+.pattern-card.tone-apricot    { background: #FFF7F2; border-color: #F7CEB5; }
+
+.pattern-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pattern-cat-pill {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: var(--white);
+}
+
+.pattern-cat-pill.pill-purple { background: var(--purple); }
+.pattern-cat-pill.pill-coral  { background: #C23B5A; }
+.pattern-cat-pill.pill-teal   { background: #265C8C; }
+
+.pattern-rule-text {
+  font-size: 15px;
+  color: var(--dark);
+  line-height: 1.55;
+}
+
+.pattern-words-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--darkGrey);
+}
+
+.pattern-word-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pword-btn {
+  font-family: var(--far);
+  font-size: 17px;
+  font-weight: 700;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(51, 38, 105, 0.16);
+  background: var(--white);
+  color: var(--darkest);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.pword-btn:active { transform: scale(0.96); }
+.pword-btn.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--white);
+}
+
+.pattern-morph-stage {
+  background: var(--white);
+  border-radius: var(--r20);
+  padding: 14px 16px;
+  border: 1px solid rgba(51, 38, 105, 0.12);
+  margin-block-start: auto;
+}
+
+.morph-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.morph-cell {
+  background: var(--light);
+  border-radius: var(--r10);
+  padding: 8px 6px;
+}
+
+.morph-cell-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--darkGrey);
+}
+
+.morph-cell-val {
+  display: block;
+  font-family: var(--far);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--darkest);
+  margin-block-start: 2px;
+}
+
+.morph-tip {
+  font-size: 13.5px;
+  color: var(--purple);
+  font-weight: 700;
+  margin-block-start: 10px;
+  padding-block-start: 8px;
+  border-block-start: 1px dashed var(--lightGrey);
+}
+
+/* Segolate Stage & Explicit LTR Derivation Chain */
 .segolate-stage {
   background: var(--light);
   border-radius: var(--r20);
@@ -766,12 +913,113 @@ h4 { font-size: 18px; }
 }
 
 .step-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-start: 12px; }
+.step-flow-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-block-start: 12px;
+}
 .step-node {
   background: var(--white);
   border: 1px solid var(--lightGrey);
   border-radius: var(--r10);
   padding: 8px 14px;
   font-weight: 700;
+}
+
+/* Self-Check Click-to-Reveal Cards (Demonstratives & Pronouns) */
+.selfcheck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 12px;
+}
+
+.selfcheck-card {
+  background: var(--light);
+  border: 1.5px solid var(--lightGrey);
+  border-radius: var(--r20);
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.selfcheck-card:hover {
+  border-color: var(--lavender);
+}
+
+.selfcheck-card:active {
+  transform: scale(0.97);
+}
+
+.selfcheck-card.revealed {
+  background: #F4EEFE;
+  border-color: var(--purple);
+}
+
+.sc-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sc-hint-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--dark);
+  border: 1px solid var(--lightGrey);
+}
+
+.sc-prompt {
+  font-family: var(--far);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--darkest);
+  line-height: 1.5;
+}
+
+.sc-gloss {
+  font-size: 13.5px;
+  color: var(--darkGrey);
+  font-weight: 600;
+}
+
+.sc-answer-box {
+  padding-block-start: 10px;
+  border-block-start: 1px dashed rgba(140, 80, 251, 0.35);
+}
+
+.sc-answer-aramaic {
+  font-family: var(--far);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--purple);
+  line-height: 1.55;
+}
+
+.sc-answer-note {
+  font-size: 13px;
+  color: var(--dark);
+  margin-block-start: 4px;
+}
+
+.sc-tap-cue {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--purple);
+  opacity: 0.8;
 }
 
 /* Lexicon */

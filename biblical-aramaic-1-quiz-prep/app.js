@@ -398,19 +398,448 @@ const SUFFIX_WORDS = [
       '3mp': { ar: 'אֲבוּהֹון', arEzra: 'אֲבוּהֹם', arDaniel: 'אֲבוּהֹון', tr: 'אביהם', rule: 'בסיס אֲבוּ- + הֹון' },
       '3fp': { ar: 'אֲבוּהֵון', tr: 'אביהן', rule: 'בסיס אֲבוּ- + הֵון' }
     }
+  },
+  {
+    id: 'tar_sg',
+    label: 'תְּרַע (יחיד · עיצור)',
+    baseType: 'משקל סגולי *tarʿ בעיצור (דגם א׳)',
+    forms: {
+      '1s': { ar: 'תַּרְעִי', tr: 'שערי', rule: 'בסיס תַּרְע- + ִ-י' },
+      '2ms': { ar: 'תַּרְעָךְ', tr: 'שערךָ', rule: 'בסיס תַּרְע- + ָ-ךְ' },
+      '3ms': { ar: 'תַּרְעֵהּ', tr: 'שערו', rule: 'בסיס תַּרְע- + ֵ-הּ (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'תַּרְעַהּ', tr: 'שערהּ', rule: 'בסיס תַּרְע- + ַ-הּ' },
+      '1p': { ar: 'תַּרְעַנָא', tr: 'שערנו', rule: 'בסיס תַּרְע- + ַ-נָא' },
+      '2mp': { ar: 'תַּרְעֲכֹון', arEzra: 'תַּרְעֲכֹם', arDaniel: 'תַּרְעֲכֹון', tr: 'שערכם', rule: 'גרונית ע׳ + כֹון / כֹם' },
+      '3mp': { ar: 'תַּרְעֲהֹון', arEzra: 'תַּרְעֲהֹם', arDaniel: 'תַּרְעֲהֹון', tr: 'שערם', rule: 'גרונית ע׳ + הֹון / הֹם' },
+      '3fp': { ar: 'תַּרְעֲהֵון', tr: 'שערן', rule: 'גרונית ע׳ + הֵון' }
+    }
+  },
+  {
+    id: 'bira_sg',
+    label: 'בִּירָה (יחידה · עיצור)',
+    baseType: 'נקבה יחידה בנסמך בִּירַת- (דגם א׳)',
+    forms: {
+      '1s': { ar: 'בִּירְתִי', tr: 'בירתי', rule: 'בִּירְת- + ִ-י (חיטוף הפתח לשווא)' },
+      '2ms': { ar: 'בִּירְתָךְ', tr: 'בירתךָ', rule: 'בִּירְת- + ָ-ךְ' },
+      '3ms': { ar: 'בִּירְתֵהּ', tr: 'בירתו', rule: 'בִּירְת- + ֵ-הּ (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'בִּירְתַהּ', tr: 'בירתהּ', rule: 'בִּירְת- + ַ-הּ' },
+      '1p': { ar: 'בִּירְתַנָא', tr: 'בירתנו', rule: 'בִּירְת- + ַ-נָא' },
+      '2mp': { ar: 'בִּירַתְכֹון', arEzra: 'בִּירַתְכֹם', arDaniel: 'בִּירַתְכֹון', tr: 'בירתכם', rule: 'הברה סגורה בִּירַת- + כֹון / כֹם' },
+      '3mp': { ar: 'בִּירַתְהֹון', arEzra: 'בִּירַתְהֹם', arDaniel: 'בִּירַתְהֹון', tr: 'בירתם', rule: 'הברה סגורה בִּירַת- + הֹון / הֹם' },
+      '3fp': { ar: 'בִּירַתְהֵון', tr: 'בירתן', rule: 'הברה סגורה בִּירַת- + הֵון' }
+    }
+  },
+  {
+    id: 'qirya_sg',
+    label: 'קִרְיָה (יחידה · עיצור)',
+    baseType: 'נקבה יחידה בנסמך קִרְיַת- (דגם א׳)',
+    forms: {
+      '1s': { ar: 'קִרְיְתִי', tr: 'עירי', rule: 'קִרְיְת- + ִ-י' },
+      '2ms': { ar: 'קִרְיְתָךְ', tr: 'עירךָ', rule: 'קִרְיְת- + ָ-ךְ' },
+      '3ms': { ar: 'קִרְיְתֵהּ', tr: 'עירו', rule: 'קִרְיְת- + ֵ-הּ' },
+      '3fs': { ar: 'קִרְיְתַהּ', tr: 'עירהּ', rule: 'קִרְיְת- + ַ-הּ' },
+      '1p': { ar: 'קִרְיְתַנָא', tr: 'עירנו', rule: 'קִרְיְת- + ַ-נָא' },
+      '2mp': { ar: 'קִרְיַתְכֹון', arEzra: 'קִרְיַתְכֹם', arDaniel: 'קִרְיַתְכֹון', tr: 'עירכם', rule: 'קִרְיַת- + כֹון / כֹם' },
+      '3mp': { ar: 'קִרְיַתְהֹון', arEzra: 'קִרְיַתְהֹם', arDaniel: 'קִרְיַתְהֹון', tr: 'עירם', rule: 'עזרא: קִרְיַתְהֹם (מתוך 20 מילות המייל!)' },
+      '3fp': { ar: 'קִרְיַתְהֵון', tr: 'עירן', rule: 'קִרְיַת- + הֵון' }
+    }
+  },
+  {
+    id: 'ktal_sg',
+    label: 'כְּתַל (יחיד · עיצור)',
+    baseType: 'משקל סגולי *kutl בעיצור (דגם א׳)',
+    forms: {
+      '1s': { ar: 'כֻּתְלִי', tr: 'קירי', rule: 'בסיס כֻּתְל- + ִ-י' },
+      '2ms': { ar: 'כֻּתְלָךְ', tr: 'קירךָ', rule: 'בסיס כֻּתְל- + ָ-ךְ' },
+      '3ms': { ar: 'כֻּתְלֵהּ', tr: 'קירו', rule: 'בסיס כֻּתְל- + ֵ-הּ' },
+      '3fs': { ar: 'כֻּתְלַהּ', tr: 'קירהּ', rule: 'בסיס כֻּתְל- + ַ-הּ' },
+      '1p': { ar: 'כֻּתְלַנָא', tr: 'קירנו', rule: 'בסיס כֻּתְל- + ַ-נָא' },
+      '2mp': { ar: 'כֻּתְלְכֹון', arEzra: 'כֻּתְלְכֹם', arDaniel: 'כֻּתְלְכֹון', tr: 'קירכם', rule: 'בסיס כֻּתְל- + כֹון / כֹם' },
+      '3mp': { ar: 'כֻּתְלְהֹון', arEzra: 'כֻּתְלְהֹם', arDaniel: 'כֻּתְלְהֹון', tr: 'קירם', rule: 'דניאל: כֻּתְלְהֹון (מתוך 20 מילות המייל!)' },
+      '3fp': { ar: 'כֻּתְלְהֵון', tr: 'קירן', rule: 'בסיס כֻּתְל- + הֵון' }
+    }
+  },
+  {
+    id: 'karse_sg',
+    label: 'כָּרְסֵא (יחיד · עיצור)',
+    baseType: 'בסיס כָּרְסְי- בעיצור (דגם א׳)',
+    forms: {
+      '1s': { ar: 'כָּרְסְיִי', tr: 'כיסאי', rule: 'כָּרְסְי- + ִ-י' },
+      '2ms': { ar: 'כָּרְסְיָךְ', tr: 'כיסאךָ', rule: 'כָּרְסְי- + ָ-ךְ' },
+      '3ms': { ar: 'כָּרְסְיֵהּ', tr: 'כסאו', rule: 'כָּרְסְי- + ֵ-הּ (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'כָּרְסְיַהּ', tr: 'כסאהּ', rule: 'כָּרְסְי- + ַ-הּ' },
+      '1p': { ar: 'כָּרְסְיַנָא', tr: 'כסאנו', rule: 'כָּרְסְי- + ַ-נָא' },
+      '2mp': { ar: 'כָּרְסְיְכֹון', arEzra: 'כָּרְסְיְכֹם', arDaniel: 'כָּרְסְיְכֹון', tr: 'כסאכם', rule: 'כָּרְסְי- + כֹון / כֹם' },
+      '3mp': { ar: 'כָּרְסְיְהֹון', arEzra: 'כָּרְסְיְהֹם', arDaniel: 'כָּרְסְיְהֹון', tr: 'כסאם', rule: 'כָּרְסְי- + הֹון / הֹם' },
+      '3fp': { ar: 'כָּרְסְיְהֵון', tr: 'כסאן', rule: 'כָּרְסְי- + הֵון' }
+    }
+  },
+  {
+    id: 'sfar_pl',
+    label: 'סִפְרִין (רבים · תנועה)',
+    baseType: 'סגולי *sipr ברבים — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'סִפְרַי', tr: 'ספריי', rule: 'תנועה + ַ-י' },
+      '2ms': { ar: 'סִפְרָיְךְ', tr: 'ספריךָ', rule: 'תנועה + ָ-יְךְ' },
+      '3ms': { ar: 'סִפְרֹוהִי', tr: 'ספריו', rule: 'תנועה + ֹ-והִי (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'סִפְרַיַּהּ', tr: 'ספריהָ', rule: 'תנועה + ַ-יַּהּ' },
+      '1p': { ar: 'סִפְרַיְנָא', tr: 'ספרינו', rule: 'תנועה + ַ-יְנָא' },
+      '2mp': { ar: 'סִפְרֵיכֹון', arEzra: 'סִפְרֵיכֹם', arDaniel: 'סִפְרֵיכֹון', tr: 'ספריכם', rule: 'תנועה + ֵ-יכֹון / ֵ-יכֹם' },
+      '3mp': { ar: 'סִפְרֵיהֹון', arEzra: 'סִפְרֵיהֹם', arDaniel: 'סִפְרֵיהֹון', tr: 'ספריהם', rule: 'תנועה + ֵ-יהֹון / ֵ-יהֹם' },
+      '3fp': { ar: 'סִפְרֵיהֵון', tr: 'ספריהן', rule: 'תנועה + ֵ-יהֵון' }
+    }
+  },
+  {
+    id: 'havar_pl',
+    label: 'חַבְרִין (רבים · תנועה)',
+    baseType: 'חֲבַר ברבים — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'חַבְרַי', tr: 'חבריי', rule: 'תנועה + ַ-י' },
+      '2ms': { ar: 'חַבְרָיְךְ', tr: 'חבריךָ', rule: 'תנועה + ָ-יְךְ' },
+      '3ms': { ar: 'חַבְרֹוהִי', tr: 'חבריו', rule: 'תנועה + ֹ-והִי (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'חַבְרַיַּהּ', tr: 'חבריהָ', rule: 'תנועה + ַ-יַּהּ' },
+      '1p': { ar: 'חַבְרַיְנָא', tr: 'חברינו', rule: 'תנועה + ַ-יְנָא' },
+      '2mp': { ar: 'חַבְרֵיכֹון', arEzra: 'חַבְרֵיכֹם', arDaniel: 'חַבְרֵיכֹון', tr: 'חבריכם', rule: 'תנועה + ֵ-יכֹון / ֵ-יכֹם' },
+      '3mp': { ar: 'חַבְרֵיהֹון', arEzra: 'חַבְרֵיהֹם', arDaniel: 'חַבְרֵיהֹון', tr: 'חבריהם', rule: 'תנועה + ֵ-יהֹון / ֵ-יהֹם' },
+      '3fp': { ar: 'חַבְרֵיהֵון', tr: 'חבריהן', rule: 'תנועה + ֵ-יהֵון' }
+    }
+  },
+  {
+    id: 'bar_pl',
+    label: 'בְּנִין (רבים · תנועה)',
+    baseType: 'בַּר ברבים (בְּנֵי-) — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'בְּנַי', tr: 'בניי', rule: 'בְּנ- בתנועה + ַ-י' },
+      '2ms': { ar: 'בְּנָיְךְ', tr: 'בניךָ', rule: 'בְּנ- בתנועה + ָ-יְךְ' },
+      '3ms': { ar: 'בְּנֹוהִי', tr: 'בניו', rule: 'בְּנ- בתנועה + ֹ-והִי (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'בְּנַיַּהּ', tr: 'בניהָ', rule: 'בְּנ- בתנועה + ַ-יַּהּ' },
+      '1p': { ar: 'בְּנַיְנָא', tr: 'בנינו', rule: 'בְּנ- בתנועה + ַ-יְנָא' },
+      '2mp': { ar: 'בְּנֵיכֹון', arEzra: 'בְּנֵיכֹם', arDaniel: 'בְּנֵיכֹון', tr: 'בניכם', rule: 'בְּנֵי- + כֹון / כֹם' },
+      '3mp': { ar: 'בְּנֵיהֹון', arEzra: 'בְּנֵיהֹם', arDaniel: 'בְּנֵיהֹון', tr: 'בניהם', rule: 'בְּנֵי- + הֹון / הֹם' },
+      '3fp': { ar: 'בְּנֵיהֵון', tr: 'בניהן', rule: 'בְּנֵי- + הֵון' }
+    }
+  },
+  {
+    id: 'bat_pl',
+    label: 'בְּנָן (רבות · עיצור!)',
+    baseType: 'בַּת ברבות (בְּנָת-) — בסיס בעיצור (דגם א׳!)',
+    forms: {
+      '1s': { ar: 'בְּנָתִי', tr: 'בנותיי', rule: 'בְּנָת- בעיצור + ִ-י (ללא יו״ד לפני החיריק!)' },
+      '2ms': { ar: 'בְּנָתָךְ', tr: 'בנותיךָ', rule: 'בְּנָת- בעיצור + ָ-ךְ' },
+      '3ms': { ar: 'בְּנָתֵהּ', tr: 'בנותיו', rule: 'בְּנָת- בעיצור + ֵ-הּ (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'בְּנָתַהּ', tr: 'בנותיהָ', rule: 'בְּנָת- בעיצור + ַ-הּ' },
+      '1p': { ar: 'בְּנָתַנָא', tr: 'בנותינו', rule: 'בְּנָת- בעיצור + ַ-נָא' },
+      '2mp': { ar: 'בְּנָתְכֹון', arEzra: 'בְּנָתְכֹם', arDaniel: 'בְּנָתְכֹון', tr: 'בנותיכם', rule: 'בְּנָת- + כֹון / כֹם' },
+      '3mp': { ar: 'בְּנָתְהֹון', arEzra: 'בְּנָתְהֹם', arDaniel: 'בְּנָתְהֹון', tr: 'בנותיהם', rule: 'בְּנָת- + הֹון / הֹם' },
+      '3fp': { ar: 'בְּנָתְהֵון', tr: 'בנותיהן', rule: 'בְּנָת- + הֵון' }
+    }
+  },
+  {
+    id: 'arye_pl',
+    label: 'אַרְיָוָן (רבות · עיצור!)',
+    baseType: 'אַרְיֵה ברבות (אַרְיָוָת-) — בסיס בעיצור (דגם א׳!)',
+    forms: {
+      '1s': { ar: 'אַרְיָוָתִי', tr: 'אריותיי', rule: 'אַרְיָוָת- בעיצור + ִ-י (מתוך 20 מילות המייל!)' },
+      '2ms': { ar: 'אַרְיָוָתָךְ', tr: 'אריותיךָ', rule: 'אַרְיָוָת- + ָ-ךְ' },
+      '3ms': { ar: 'אַרְיָוָתֵהּ', tr: 'אריותיו', rule: 'אַרְיָוָת- + ֵ-הּ' },
+      '3fs': { ar: 'אַרְיָוָתַהּ', tr: 'אריותיהָ', rule: 'אַרְיָוָת- + ַ-הּ' },
+      '1p': { ar: 'אַרְיָוָתַנָא', tr: 'אריותינו', rule: 'אַרְיָוָת- + ַ-נָא' },
+      '2mp': { ar: 'אַרְיָוָתְכֹון', arEzra: 'אַרְיָוָתְכֹם', arDaniel: 'אַרְיָוָתְכֹון', tr: 'אריותיכם', rule: 'אַרְיָוָת- + כֹון / כֹם' },
+      '3mp': { ar: 'אַרְיָוָתְהֹון', arEzra: 'אַרְיָוָתְהֹם', arDaniel: 'אַרְיָוָתְהֹון', tr: 'אריותיהם', rule: 'אַרְיָוָת- + הֹון / הֹם' },
+      '3fp': { ar: 'אַרְיָוָתְהֵון', tr: 'אריותיהן', rule: 'אַרְיָוָת- + הֵון' }
+    }
+  },
+  {
+    id: 'heyva_pl',
+    label: 'חֵיוָן (רבות · עיצור!)',
+    baseType: 'חֵיוָה ברבות (חֵיוָת- בקמץ קיים!) — דגם א׳',
+    forms: {
+      '1s': { ar: 'חֵיוָתִי', tr: 'חיותיי', rule: 'קמץ קיים לפני התי״ו: חֵיוָתִי' },
+      '2ms': { ar: 'חֵיוָתָךְ', tr: 'חיותיךָ', rule: 'חֵיוָת- + ָ-ךְ' },
+      '3ms': { ar: 'חֵיוָתֵהּ', tr: 'חיותיו', rule: 'חֵיוָת- + ֵ-הּ' },
+      '3fs': { ar: 'חֵיוָתַהּ', tr: 'חיותיהָ', rule: 'קמץ קיים = רבות! (מתוך 20 מילות המייל!)' },
+      '1p': { ar: 'חֵיוָתַנָא', tr: 'חיותינו', rule: 'חֵיוָת- + ַ-נָא' },
+      '2mp': { ar: 'חֵיוָתְכֹון', arEzra: 'חֵיוָתְכֹם', arDaniel: 'חֵיוָתְכֹון', tr: 'חיותיכם', rule: 'חֵיוָת- + כֹון / כֹם' },
+      '3mp': { ar: 'חֵיוָתְהֹון', arEzra: 'חֵיוָתְהֹם', arDaniel: 'חֵיוָתְהֹון', tr: 'חיותיהם', rule: 'חֵיוָת- + הֹון / הֹם' },
+      '3fp': { ar: 'חֵיוָתְהֵון', tr: 'חיותיהן', rule: 'חֵיוָת- + הֵון' }
+    }
+  },
+  {
+    id: 'tfar_pl',
+    label: 'טִפְרִין (רבים · תנועה)',
+    baseType: 'טְפַר (*ṭipr) ברבים — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'טִפְרַי', tr: 'ציפורניי', rule: 'תנועה + ַ-י' },
+      '2ms': { ar: 'טִפְרָיְךְ', tr: 'ציפורניךָ', rule: 'תנועה + ָ-יְךְ' },
+      '3ms': { ar: 'טִפְרֹוהִי', tr: 'ציפורניו', rule: 'תנועה + ֹ-והִי' },
+      '3fs': { ar: 'טִפְרַיַּהּ', tr: 'ציפורניהָ', rule: 'תנועה + ַ-יַּהּ (מתוך 20 מילות המייל!)' },
+      '1p': { ar: 'טִפְרַיְנָא', tr: 'ציפורנינו', rule: 'תנועה + ַ-יְנָא' },
+      '2mp': { ar: 'טִפְרֵיכֹון', arEzra: 'טִפְרֵיכֹם', arDaniel: 'טִפְרֵיכֹון', tr: 'ציפורניכם', rule: 'תנועה + ֵ-יכֹון / ֵ-יכֹם' },
+      '3mp': { ar: 'טִפְרֵיהֹון', arEzra: 'טִפְרֵיהֹם', arDaniel: 'טִפְרֵיהֹון', tr: 'ציפורניהם', rule: 'תנועה + ֵ-יהֹון / ֵ-יהֹם' },
+      '3fp': { ar: 'טִפְרֵיהֵון', tr: 'ציפורניהן', rule: 'תנועה + ֵ-יהֵון' }
+    }
+  },
+  {
+    id: 'etsba_pl',
+    label: 'אֶצְבְּעָן (רבות · עיצור)',
+    baseType: 'אֶצְבַּע ברבות (אֶצְבְּעָת-) — בסיס בעיצור (דגם א׳)',
+    forms: {
+      '1s': { ar: 'אֶצְבְּעָתִי', tr: 'אצבעותיי', rule: 'אֶצְבְּעָת- + ִ-י' },
+      '2ms': { ar: 'אֶצְבְּעָתָךְ', tr: 'אצבעותיךָ', rule: 'אֶצְבְּעָת- + ָ-ךְ' },
+      '3ms': { ar: 'אֶצְבְּעָתֵהּ', tr: 'אצבעותיו', rule: 'אֶצְבְּעָת- + ֵ-הּ' },
+      '3fs': { ar: 'אֶצְבְּעָתַהּ', tr: 'אצבעותיהָ', rule: 'אֶצְבְּעָת- + ַ-הּ' },
+      '1p': { ar: 'אֶצְבְּעָתַנָא', tr: 'אצבעותינו', rule: 'אֶצְבְּעָת- + ַ-נָא (מתוך 20 מילות המייל!)' },
+      '2mp': { ar: 'אֶצְבְּעָתְכֹון', arEzra: 'אֶצְבְּעָתְכֹם', arDaniel: 'אֶצְבְּעָתְכֹון', tr: 'אצבעותיכם', rule: 'אֶצְבְּעָת- + כֹון / כֹם' },
+      '3mp': { ar: 'אֶצְבְּעָתְהֹון', arEzra: 'אֶצְבְּעָתְהֹם', arDaniel: 'אֶצְבְּעָתְהֹון', tr: 'אצבעותיהם', rule: 'אֶצְבְּעָת- + הֹון / הֹם' },
+      '3fp': { ar: 'אֶצְבְּעָתְהֵון', tr: 'אצבעותיהן', rule: 'אֶצְבְּעָת- + הֵון' }
+    }
+  },
+  {
+    id: 'orah_pl',
+    label: 'אָרְחָן (רבות · עיצור)',
+    baseType: 'אֹרַח ברבות (אָרְחָת-) — בסיס בעיצור (דגם א׳)',
+    forms: {
+      '1s': { ar: 'אָרְחָתִי', tr: 'דרכיי', rule: 'אָרְחָת- + ִ-י' },
+      '2ms': { ar: 'אָרְחָתָךְ', tr: 'דרכיךָ', rule: 'אָרְחָת- + ָ-ךְ' },
+      '3ms': { ar: 'אָרְחָתֵהּ', tr: 'דרכיו', rule: 'אָרְחָת- + ֵ-הּ' },
+      '3fs': { ar: 'אָרְחָתַהּ', tr: 'דרכיהָ', rule: 'אָרְחָת- + ַ-הּ' },
+      '1p': { ar: 'אָרְחָתַנָא', tr: 'דרכינו', rule: 'אָרְחָת- + ַ-נָא' },
+      '2mp': { ar: 'אָרְחָתְכֹון', arEzra: 'אָרְחָתְכֹם', arDaniel: 'אָרְחָתְכֹון', tr: 'דרכיכם', rule: 'אָרְחָת- + כֹון / כֹם' },
+      '3mp': { ar: 'אָרְחָתְהֹון', arEzra: 'אָרְחָתְהֹם', arDaniel: 'אָרְחָתְהֹון', tr: 'דרכיהם', rule: 'אָרְחָת- + הֹון / הֹם' },
+      '3fp': { ar: 'אָרְחָתְהֵון', tr: 'דרכיהן', rule: 'אָרְחָת- + הֵון (מתוך 20 מילות המייל!)' }
+    }
+  },
+  {
+    id: 'dra_pl',
+    label: 'דְּרָעִין (זוגי/רבים · תנועה)',
+    baseType: 'דְּרָע / אֶדְרָע ברבים — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'דְּרָעַי', tr: 'זרועותיי', rule: 'תנועה + ַ-י' },
+      '2ms': { ar: 'דְּרָעָיְךְ', tr: 'זרועותיךָ', rule: 'תנועה + ָ-יְךְ' },
+      '3ms': { ar: 'דְּרָעֹוהִי', tr: 'זרועותיו', rule: 'תנועה + ֹ-והִי (מתוך 20 מילות המייל!)' },
+      '3fs': { ar: 'דְּרָעַיַּהּ', tr: 'זרועותיהָ', rule: 'תנועה + ַ-יַּהּ' },
+      '1p': { ar: 'דְּרָעַיְנָא', tr: 'זרועותינו', rule: 'תנועה + ַ-יְנָא' },
+      '2mp': { ar: 'דְּרָעֵיכֹון', arEzra: 'דְּרָעֵיכֹם', arDaniel: 'דְּרָעֵיכֹון', tr: 'זרועותיכם', rule: 'תנועה + ֵ-יכֹון / ֵ-יכֹם' },
+      '3mp': { ar: 'דְּרָעֵיהֹון', arEzra: 'דְּרָעֵיהֹם', arDaniel: 'דְּרָעֵיהֹון', tr: 'זרועותיהם', rule: 'תנועה + ֵ-יהֹון / ֵ-יהֹם' },
+      '3fp': { ar: 'דְּרָעֵיהֵון', tr: 'זרועותיהן', rule: 'תנועה + ֵ-יהֵון' }
+    }
+  },
+  {
+    id: 'rgal_pl',
+    label: 'רַגְלִין (זוגי/רבים · תנועה)',
+    baseType: 'רְגַל (*ragl) בזוגי/רבים — בסיס בתנועה (דגם ב׳)',
+    forms: {
+      '1s': { ar: 'רַגְלַי', tr: 'רגליי', rule: 'תנועה + ַ-י (מטבלה 2.ב של המרצה)' },
+      '2ms': { ar: 'רַגְלָיְךְ', tr: 'רגליךָ', rule: 'תנועה + ָ-יְךְ' },
+      '3ms': { ar: 'רַגְלֹוהִי', tr: 'רגליו', rule: 'תנועה + ֹ-והִי' },
+      '3fs': { ar: 'רַגְלַיַּהּ', tr: 'רגליהָ', rule: 'תנועה + ַ-יַּהּ' },
+      '1p': { ar: 'רַגְלַיְנָא', tr: 'רגלינו', rule: 'תנועה + ַ-יְנָא' },
+      '2mp': { ar: 'רַגְלֵיכֹון', arEzra: 'רַגְלֵיכֹם', arDaniel: 'רַגְלֵיכֹון', tr: 'רגליכם', rule: 'תנועה + ֵ-יכֹון / ֵ-יכֹם' },
+      '3mp': { ar: 'רַגְלֵיהֹון', arEzra: 'רַגְלֵיהֹם', arDaniel: 'רַגְלֵיהֹון', tr: 'רגליהם', rule: 'תנועה + ֵ-יהֹון / ֵ-יהֹם' },
+      '3fp': { ar: 'רַגְלֵיהֵון', tr: 'רגליהן', rule: 'תנועה + ֵ-יהֵון' }
+    }
   }
 ];
 
-// ---------- 4. DATA: SEGOLATE MACHINE ----------
+// ---------- 4. DATA: INTERACTIVE PATTERNS EXPLORER & SEGOLATE MACHINE ----------
+const PATTERN_FAMILIES = [
+  {
+    id: 'seg-qatl',
+    group: 'segolates',
+    badge: 'סגולי סדיר · a',
+    badgeClass: 'pill-teal',
+    tone: 'tone-cornflower',
+    title: 'משקל qaṭl ← קְטַל',
+    rule: 'בנפרד הטעם בסוף וההברה הראשונה נחטפת; ביידוע ובכינוי מתגלה פתח (a), וברבים בגדכפ״ת שלישית רפה.',
+    words: [
+      { w: 'כְּסַף', def: 'כַּסְפָּא', pl: 'כַּסְפִין', suf: 'כַּסְפִּי', tip: 'כסף (*kasp) — ביידוע מתגלה הפתח ובפ״א דגש קל' },
+      { w: 'תְּרַע', def: 'תַּרְעָא', pl: 'תַּרְעִין', suf: 'תַּרְעֵהּ', tip: 'שער (*tarʿ) — שיכול עיצורים מ־*שער' },
+      { w: 'נְהַר', def: 'נַהֲרָא', pl: 'נַהֲרִין', suf: 'נַהֲרֵהּ', tip: 'נהר — בגלל הה״א הגרונית מופיע חטף־פתח במקום שווא נח' },
+      { w: 'גְּבַר', def: 'גַּבְרָא', pl: 'גֻּבְרִין (!)', suf: 'גֻּבְרַיָּא', tip: 'איש (*gabr) — שימו לב לחריג ברבים: תנועת u (גֻּבְרִין)!' }
+    ]
+  },
+  {
+    id: 'seg-qitl',
+    group: 'segolates',
+    badge: 'סגולי סדיר · i',
+    badgeClass: 'pill-teal',
+    tone: 'tone-cornflower',
+    title: 'משקל qiṭl ← קְטַל / קְטֵל',
+    rule: 'בנפרד נראה לעתים זהה ל־qaṭl (סְפַר, טְפַר), אך ביידוע ובכינוי מתגלה חיריק (i)!',
+    words: [
+      { w: 'סְפַר', def: 'סִפְרָא', pl: 'סִפְרִין', suf: 'סִפְרֹוהִי', tip: 'ספר (*sipr) — להבדיל מסָפַר ("סופר" ← סָפְרָא)!' },
+      { w: 'טְפַר', def: 'טִפְרָא', pl: 'טִפְרִין', suf: 'טִפְרַיַּהּ', tip: 'ציפורן (*ṭipr) — החיריק המקורי חוזר בנטייה' },
+      { w: 'פְּשַׁר', def: 'פִּשְׁרָא', pl: 'פִּשְׁרִין', suf: 'פִּשְׁרֵהּ', tip: 'פשר / פתרון (*pišr) — החיריק מתגלה בפִּשְׁרָא' },
+      { w: 'עֲשַׂב', def: 'עִשְׂבָּא', pl: 'עִשְׂבִין', suf: 'עִשְׂבֵּהּ', tip: 'עשב (*ʿiśb) — חטף־פתח בעי״ן בנפרד, חיריק ביידוע' }
+    ]
+  },
+  {
+    id: 'seg-qutl',
+    group: 'segolates',
+    badge: 'סגולי סדיר · u',
+    badgeClass: 'pill-teal',
+    tone: 'tone-cornflower',
+    title: 'משקל quṭl ← קְטֹל / קְטַל',
+    rule: 'ביידוע ובכינוי מתגלה תנועת u/o המקורית (בקובוץ או בקמץ קטן).',
+    words: [
+      { w: 'כְּתַל', def: 'כֻּתְלָא', pl: 'כֻּתְלִין', suf: 'כֻּתְלְהֹון', tip: 'קיר / כותל (*kutl) — מתגלה קובוץ בכֻּתְלְהֹון!' },
+      { w: 'תְּקֹף', def: 'תָּקְפָּא', pl: '—', suf: 'תָּקְפְּכֹון', tip: 'תוקף (*tuqp) — מתגלה קמץ קטן (o) בהברה הראשונה!' },
+      { w: 'חֲשׁוֹךְ', def: 'חֲשׁוֹכָא', pl: '—', suf: '—', tip: 'חושך — תנועת o בהברה המוטעמת' }
+    ]
+  },
+  {
+    id: 'penultimate',
+    group: 'penultimate',
+    badge: 'חריגים מלעיליים!',
+    badgeClass: 'pill-coral',
+    tone: 'tone-flamingo',
+    title: 'הדגמים המלעיליים (על דרך העברית)',
+    rule: 'בצורת הנפרד הם מוטעמים במלעיל כמו בעברית, אך ביידוע, ברבים ובכינויים הם חוזרים לבסיס הארמי הרגיל (וברבים כ/פ/ב רפה!).',
+    words: [
+      { w: 'מֶלֶךְ', def: 'מַלְכָּא', pl: 'מַלְכִין (רפה!)', suf: 'מַלְכַיָּא / מַלְכֹוהִי', tip: 'ביחיד מַלְכָּא בדגש קל; ברבים כ״ף רפה בגלל *malakīn!' },
+      { w: 'אֶבֶן', def: 'אַבְנָא', pl: 'אַבְנִין (רפה!)', suf: 'אַבְנַיָּא', tip: 'מין נקבה אך נוטה ברבים בצורן הזכר -ִין!' },
+      { w: 'אֶלֶף', def: 'אַלְפָּא', pl: 'אַלְפִין (רפה!)', suf: 'אַלְפַיָּא', tip: 'פ״א רפה ברבים (אַלְפִין) לעומת דגושה ביחיד מיודע' },
+      { w: 'חֵלֶם', def: 'חֶלְמָא', pl: 'חֶלְמִין', suf: 'חֶלְמָךְ / חֶלְמִי', tip: 'חלום — בנפרד חֵלֶם במלעיל, בנטייה חֶלְמ-' },
+      { w: 'צֶלֶם / צְלֵם', def: 'צַלְמָא', pl: 'צַלְמִין', suf: 'צַלְמֵהּ', tip: 'מתועד במקרא גם במלעיל (צֶלֶם) וגם במלרע הארמי (צְלֵם)' },
+      { w: 'טַעַם / טְעֵם', def: 'טַעְמָא', pl: '—', suf: 'טַעְמֵהּ', tip: 'צו / טעם — מתועד גם כטַעַם וגם כטְעֵם ("בְּעֵל טְעֵם")' },
+      { w: 'קֶרֶן', def: 'קַרְנָא', pl: 'קַרְנַיִן / קַרְנִין', suf: 'קַרְנָךְ / קַרְנָיְךְ', tip: 'קרן (*qarn) — בנטייה קַרְנ- בפתח' },
+      { w: 'פַּרְשֶׁגֶן', def: 'פַּרְשֶׁגֶן-', pl: '—', suf: '—', tip: 'העתק (מפרסית) — נטבע בצורה סגולית מלעילית' }
+    ]
+  },
+  {
+    id: 'long-qal',
+    group: 'long',
+    badge: 'תנועה ארוכה קבועה',
+    badgeClass: 'pill-purple',
+    tone: 'tone-lavender',
+    title: 'משקל qāl (ללא מעתק ā > ō)',
+    rule: 'שמות ותארים חד־הברתיים בתנועת ā ארוכה: הקמץ קיים לעולם ואינו נחטף בשום נטייה.',
+    words: [
+      { w: 'טָב', def: 'טָבָא', pl: 'טָבִין / טָבָן', suf: 'טָבֵי / טָבְתָא', tip: 'טוב — הקמץ נשמר גם בנסמך רבים (טָבֵי)!' },
+      { w: 'קָל', def: 'קָלָא', pl: 'קָלִין', suf: 'קָלֵהּ', tip: 'קול — שימור תנועת ā המקורית' },
+      { w: 'דָּר', def: 'דָּרָא', pl: 'דָּרִין', suf: 'דָּר וְדָר', tip: 'דור — הקמץ קיים בכל הנטייה' },
+      { w: 'אָת', def: 'אָתָא', pl: 'אָתִין', suf: 'אָתֹוהִי', tip: 'אות / מופת ("אָתֹוהִי כְּמָה רַבְרְבִין")' }
+    ]
+  },
+  {
+    id: 'long-qvtal',
+    group: 'long',
+    badge: 'קמץ קיים בהברה 2',
+    badgeClass: 'pill-purple',
+    tone: 'tone-lavender',
+    title: 'משקל qVṭāl (שְׁלָם, אֱלָהּ, לִשָּׁן)',
+    rule: 'תנועה ראשונה קצרה (נחטפת לשווא/חטף או נסגרת בדגש) + קמץ ארוך בהברה השנייה המתקיים בכל הנטייה.',
+    words: [
+      { w: 'אֱלָהּ', def: 'אֱלָהָא', pl: 'אֱלָהִין', suf: 'אֱלָהַנָא / אֱלָהֹוהִי', tip: 'ה״א שורשית! הקמץ בלמ״ד מתקיים תמיד' },
+      { w: 'שְׁלָם', def: 'שְׁלָמָא', pl: '—', suf: 'שְׁלָמְכֹון', tip: 'שלום ("שְׁלָמְכֹון יִשְׂגֵּא") — הקמץ בלמ״ד קיים' },
+      { w: 'אֱנָשׁ', def: 'אֲנָשָׁא', pl: 'אֲנָשִׁים', suf: 'בְּנֵי אֲנָשָׁא', tip: 'אדם / אנוש — הקמץ בנו״ן מתקיים' },
+      { w: 'אֶדְרָע / דְּרָע', def: 'דְּרָעָא', pl: 'דְּרָעִין', suf: 'דְּרָעֹוהִי', tip: 'זרוע (עם א׳ פרוסתטית או בלעדיה) — הקמץ בר״יש קיים' }
+    ]
+  },
+  {
+    id: 'long-qatil',
+    group: 'long',
+    badge: 'בינוני ומקצועות',
+    badgeClass: 'pill-purple',
+    tone: 'tone-lavender',
+    title: 'משקל qāṭil ו־quṭlān',
+    rule: 'ב־qāṭil הקמץ הראשון ארוך ומתקיים ואילו התנועה השנייה קצרה ונחטפת בהברה פתוחה; ב־quṭlān שני הקמצים קבועים.',
+    words: [
+      { w: 'סָפַר', def: 'סָפְרָא', pl: 'סָפְרִין', suf: 'סָפְרַיָּא', tip: 'סופר (qāṭil) — הקמץ בסמ״ך נשמר והפתח נחטף לשווא!' },
+      { w: 'כָּתֵב', def: 'כָּתְבָא', pl: 'כָּתְבִין', suf: 'כָּתְבָן', tip: 'כותב (בינוני פעיל) — הצירי הקצר נחטף לשווא' },
+      { w: 'כָּהֵן', def: 'כָּהֲנָא', pl: 'כָּהֲנִין', suf: 'כָּהֲנֹוהִי', tip: 'כוהן — חטף־פתח בה״א הגרונית במקום שווא נע' },
+      { w: 'שָׁלְטָן', def: 'שָׁלְטָנָא', pl: 'שָׁלְטָנִין', suf: 'שָׁלְטָנֵהּ', tip: 'שלטון (quṭlān) — קמץ קטן בשי״ן וקמץ רחב קיים בט״ית' }
+    ]
+  },
+  {
+    id: 'suf-u-ay',
+    group: 'special',
+    badge: 'סיומות גזירה',
+    badgeClass: '',
+    tone: 'tone-eggshell',
+    title: 'סיומת הפשטה -וּ וסיומת ייחוס -ָי',
+    rule: 'בסיומת -וּ הוי״ו הופכת לעיצור ברבות (-ְוָן); בסיומת -ָי המיודע ברבים מסתיים ב־-ָיֵא / -ָאֵא.',
+    words: [
+      { w: 'מַלְכוּ', def: 'מַלְכוּתָא', pl: 'מַלְכְוָן', suf: 'מַלְכְוָתָא', tip: 'מלכות — ביחידה תי״ו (מַלְכוּת-), ברבות וי״ו עיצורית (מַלְכְוָן)!' },
+      { w: 'גָּלוּ', def: 'גָּלוּתָא', pl: 'גָּלְוָן', suf: 'גָּלְוָתָא', tip: 'גלות — הקמץ בגימ״ל קיים ונשמר גם ברבות גָּלְוָן!' },
+      { w: 'כַּשְׂדָּי', def: 'כַּשְׂדָּיָא / כַּשְׂדָּאָה', pl: 'כַּשְׂדָּיִין', suf: 'כַּשְׂדָּיֵא', tip: 'כשדי — במיודע רבים סיומת מיוחדת בצירי: כַּשְׂדָּיֵא!' },
+      { w: 'יְהוּדָי', def: 'יְהוּדָיָא', pl: 'יְהוּדָיִין', suf: 'יְהוּדָיֵא', tip: 'יהודי — רבים מיודע במקרא: יְהוּדָיֵא' }
+    ]
+  },
+  {
+    id: 'expansions',
+    group: 'special',
+    badge: 'הרחבות וחילופי בסיס',
+    badgeClass: '',
+    tone: 'tone-apricot',
+    title: 'הרחבת שורש (ה״א / ו״ו), הכפלה ובסיס מתחלף',
+    rule: 'שמות דו־עיצוריים או מיוחדים המרחיבים או מחליפים את בסיסם בנטיית הרבים.',
+    words: [
+      { w: 'שֻׁם', def: 'שְׁמָא', pl: 'שְׁמָהָן', suf: 'שְׁמָהָתְכֹם', tip: 'שם — חיטוף ביחיד (שְׁמָא) + ה״א מרחיבה וצורן רבות ברבים!' },
+      { w: 'אַב', def: 'אַבָּא', pl: 'אֲבָהָן', suf: 'אֲבוּהִי / אֲבָהָתִי', tip: 'אב — ביחיד בסיס אֲבוּ-, ברבים ה״א מרחיבה וצורן רבות (אֲבָהָת-)!' },
+      { w: 'אַרְיֵה', def: 'אַרְיָא', pl: 'אַרְיָוָן', suf: 'אַרְיָוָתִי', tip: 'אריה — ברבים הרחבה בוי״ו עיצורית וצורן רבות (-ָוָן / -ָוָת-)' },
+      { w: 'רַב', def: 'רַבָּא', pl: 'רַבְרְבִין / רַבְרְבָן', suf: 'רַבְרְבָנֹוהִי', tip: 'גדול — נטיית הריבוי בהכפלת השורש: רַבְרְבִין!' },
+      { w: 'בַּר / בַּת', def: 'בְּרָא / *בְּרַתָּא', pl: 'בְּנִין / בְּנָן', suf: 'בְּנֹוהִי / בְּנָתֵהּ', tip: 'חילוף ר׳ ביחיד מול נ׳ ברבים!' }
+    ]
+  }
+];
+
 const SEGOLATES = [
-  { word: 'כְּסַף', pattern: 'qaṭl (*kasp)', hebrew: 'כֶּסֶף', definite: 'כַּסְפָּא', possessive: 'כַּסְפִּי (כספי)', steps: ['*kaspu', '1. *kasp', '2. *kasap', '3. *kaˈsap', '4. כְּסַף'] },
-  { word: 'עֲשַׂב', pattern: 'qiṭl (*ʿiśb)', hebrew: 'עֵשֶׂב', definite: 'עִשְׂבָּא', possessive: 'עִשְׂבֵּהּ (עשבו)', steps: ['*ʿiśbu', '1. *ʿiśb', '2. *ʿiśab', '3. *ʿiˈśab', '4. עֲשַׂב'] },
-  { word: 'תְּקֹף', pattern: 'quṭl (*tuqp)', hebrew: 'תֹּקֶף', definite: 'תָּקְפָּא', possessive: 'תָּקְפְּכֹון (תוקפכם)', steps: ['*tuqpu', '1. *tuqp', '2. *tuqup', '3. *tuˈqup', '4. תְּקֹף'] },
-  { word: 'סְפַר', pattern: 'qiṭl (*sipr)', hebrew: 'סֵפֶר', definite: 'סִפְרָא', possessive: 'סִפְרֹוהִי (ספריו)', steps: ['*sipru', '1. *sipr', '2. *sipar', '3. *siˈpar', '4. סְפַר'] },
-  { word: 'כְּתַל', pattern: 'quṭl (*kutl)', hebrew: 'כֹּתֶל / קיר', definite: 'כֻּתְלָא', possessive: 'כֻּתְלְהֹון (קירם)', steps: ['*kutlu', '1. *kutl', '2. *kutul', '3. *kuˈtul', '4. כְּתַל'] },
-  { word: 'טְפַר', pattern: 'qiṭl (*ṭipr)', hebrew: 'צִפֹּרֶן', definite: 'טִפְרָא', possessive: 'טִפְרֹוהִי / טִפְרַיַּהּ', steps: ['*ṭipru', '1. *ṭipr', '2. *ṭipar', '3. *ṭiˈpar', '4. טְפַר'] },
-  { word: 'פְּשַׁר', pattern: 'qiṭl (*pišr)', hebrew: 'פֵּשֶׁר / פתרון', definite: 'פִּשְׁרָא', possessive: 'פִּשְׁרֵהּ (פתרונו)', steps: ['*pišru', '1. *pišr', '2. *pišar', '3. *piˈšar', '4. פְּשַׁר'] },
-  { word: 'מֶלֶךְ', pattern: 'qaṭl (*malk) · מלעילי חריג', hebrew: 'מֶלֶךְ', definite: 'מַלְכָּא', possessive: 'מַלְכִּי / מַלְכֹוהִי (רפה ברבים)', steps: ['*malku', 'נפרד מלעילי: מֶלֶךְ', 'יידוע: מַלְכָּא', 'רבים בכ״ף רפה: מַלְכִין'] }
+  { word: 'כְּסַף', pattern: 'qaṭl (*kasp)', hebrew: 'כֶּסֶף', definite: 'כַּסְפָּא', possessive: 'כַּסְפִּי (כספי)', steps: ['*kaspu', '*kasp', '*kasap', '*kaˈsap', 'כְּסַף'] },
+  { word: 'עֲשַׂב', pattern: 'qiṭl (*ʿiśb)', hebrew: 'עֵשֶׂב', definite: 'עִשְׂבָּא', possessive: 'עִשְׂבֵּהּ (עשבו)', steps: ['*ʿiśbu', '*ʿiśb', '*ʿiśab', '*ʿiˈśab', 'עֲשַׂב'] },
+  { word: 'תְּקֹף', pattern: 'quṭl (*tuqp)', hebrew: 'תֹּקֶף', definite: 'תָּקְפָּא', possessive: 'תָּקְפְּכֹון (תוקפכם)', steps: ['*tuqpu', '*tuqp', '*tuqup', '*tuˈqup', 'תְּקֹף'] },
+  { word: 'סְפַר', pattern: 'qiṭl (*sipr)', hebrew: 'סֵפֶר', definite: 'סִפְרָא', possessive: 'סִפְרֹוהִי (ספריו)', steps: ['*sipru', '*sipr', '*sipar', '*siˈpar', 'סְפַר'] },
+  { word: 'כְּתַל', pattern: 'quṭl (*kutl)', hebrew: 'כֹּתֶל / קיר', definite: 'כֻּתְלָא', possessive: 'כֻּתְלְהֹון (קירם)', steps: ['*kutlu', '*kutl', '*kutul', '*kuˈtul', 'כְּתַל'] },
+  { word: 'טְפַר', pattern: 'qiṭl (*ṭipr)', hebrew: 'צִפֹּרֶן', definite: 'טִפְרָא', possessive: 'טִפְרֹוהִי / טִפְרַיַּהּ', steps: ['*ṭipru', '*ṭipr', '*ṭipar', '*ṭiˈpar', 'טְפַר'] },
+  { word: 'פְּשַׁר', pattern: 'qiṭl (*pišr)', hebrew: 'פֵּשֶׁר / פתרון', definite: 'פִּשְׁרָא', possessive: 'פִּשְׁרֵהּ (פתרונו)', steps: ['*pišru', '*pišr', '*pišar', '*piˈšar', 'פְּשַׁר'] },
+  { word: 'מֶלֶךְ', pattern: 'qaṭl (*malk) · מלעילי חריג', hebrew: 'מֶלֶךְ', definite: 'מַלְכָּא', possessive: 'מַלְכִּי / מַלְכֹוהִי (רפה ברבים)', steps: ['*malku', '*malk', 'מֶלֶךְ (נפרד)', 'מַלְכָּא (יידוע)', 'מַלְכִין (רבים)'] }
+];
+
+// ---------- 4B. DATA: 20 DEMONSTRATIVES & 20 INDEPENDENT PRONOUNS SELF-CHECK ----------
+const DEMO_SELF_CHECK = [
+  { prompt: 'חֶלְמָא', dist: 'קרוב', gloss: 'החלום הזה', answer: 'דְּנָה חֶלְמָא', note: 'זכר יחיד לקרוב ← דְּנָה (דניאל ב׳ 36)' },
+  { prompt: 'צַלְמָא', dist: 'רחוק', gloss: 'הצלם ההוא', answer: 'צַלְמָא דִכֵּן / צַלְמָא דֵךְ', note: 'זכר יחיד לרחוק — בא תמיד אחרי השם!' },
+  { prompt: 'מִלְּתָא', dist: 'קרוב', gloss: 'הדבר הזה / המילה הזאת', answer: 'מִלְּתָא דָא', note: 'נקבה יחידה לקרוב ← דָּא' },
+  { prompt: 'קַרְנָא', dist: 'רחוק', gloss: 'הקרן ההיא', answer: 'קַרְנָא דִכֵּן / קַרְנָא דָךְ', note: 'נקבה יחידה לרחוק (דניאל ז׳ 21: וְקַרְנָא דִכֵּן)' },
+  { prompt: 'גֻּבְרַיָּא', dist: 'רחוק', gloss: 'האנשים ההם', answer: 'גֻּבְרַיָּא אִלֵּךְ', note: 'רבים לרחוק ← אִלֵּךְ (דניאל ג׳)' },
+  { prompt: 'מַלְכְוָתָא', dist: 'קרוב', gloss: 'המלכויות האלה', answer: 'אִלֵּין מַלְכְוָתָא', note: 'רבות לקרוב ← אִלֵּין (משותף לזכר ולנקבה)' },
+  { prompt: 'קִרְיְתָא', dist: 'רחוק', gloss: 'העיר ההיא', answer: 'קִרְיְתָא דָךְ', note: 'נקבה יחידה לרחוק בספר עזרא (ד׳ 13)' },
+  { prompt: 'בַּיְתָא', dist: 'קרוב', gloss: 'הבית הזה', answer: 'בַּיְתָא דְנָה', note: 'זכר יחיד לקרוב ← דְּנָה (עזרא ה׳)' },
+  { prompt: 'חֵיוָתָא', dist: 'קרוב', gloss: 'החיות האלה', answer: 'חֵיוָתָא אִלֵּין', note: 'רבות לקרוב ← אִלֵּין (דניאל ז׳ 17)' },
+  { prompt: 'שׁוּרַיָּא', dist: 'רחוק', gloss: 'החומות ההן', answer: 'שׁוּרַיָּא אִלֵּךְ', note: 'רבים לרחוק ← אִלֵּךְ (עזרא ד׳ 16)' },
+  { prompt: 'דָּנִיֵּאל', dist: 'קרוב', gloss: 'דניאל זה', answer: 'דָּנִיֵּאל דְּנָה', note: 'זכר יחיד לקרוב (דניאל ו׳ 6)' },
+  { prompt: 'אִגַּרְתָּא', dist: 'קרוב', gloss: 'האיגרת הזאת', answer: 'אִגַּרְתָּא דָא', note: 'נקבה יחידה לקרוב ← דָּא' },
+  { prompt: 'סִפְרַיָּא', dist: 'קרוב', gloss: 'הספרים האלה', answer: 'סִפְרַיָּא אִלֵּין', note: 'רבים לקרוב ← אִלֵּין / אֵלֶּה' },
+  { prompt: 'אַבְנַיָּא', dist: 'קרוב', gloss: 'האבנים האלה', answer: 'אַבְנַיָּא אִלֵּין / אֵלֶּה', note: 'רבים/רבות לקרוב ← אִלֵּין' },
+  { prompt: 'זִמְנָא', dist: 'רחוק', gloss: 'הזמן ההוא', answer: 'זִמְנָא דֵךְ / בֵּהּ זִמְנָא', note: 'זכר יחיד לרחוק ← דֵּךְ / דִכֵּן' },
+  { prompt: 'מְדִינְתָּא', dist: 'רחוק', gloss: 'המדינה ההיא', answer: 'מְדִינְתָּא דָךְ', note: 'נקבה יחידה לרחוק ← דָּךְ (עזרא ה׳ 8)' },
+  { prompt: 'פִּתְגָמָא', dist: 'קרוב', gloss: 'הדבר הזה', answer: 'פִּתְגָמָא דְנָה', note: 'זכר יחיד לקרוב ← דְּנָה' },
+  { prompt: 'מַלְכַיָּא', dist: 'רחוק', gloss: 'המלכים ההם', answer: 'מַלְכַיָּא אִנּוּן / אִלֵּךְ', note: 'רבים לרחוק (כינוי גוף רומז: מַלְכַיָּא אִנּוּן, דניאל ב׳ 44)' },
+  { prompt: 'בִּירְתָא', dist: 'קרוב', gloss: 'הבירה הזאת', answer: 'בִּירְתָא דָא', note: 'נקבה יחידה לקרוב ← דָּא' },
+  { prompt: 'טוּרָא', dist: 'רחוק', gloss: 'ההר ההוא', answer: 'טוּרָא דֵךְ / טוּרָא דִכֵּן', note: 'זכר יחיד לרחוק ← דֵּךְ / דִכֵּן' }
+];
+
+const PRONOUN_SELF_CHECK = [
+  { prompt: 'הלכתם', hint: 'פועל בעבר', answer: 'אַנְתּוּן אֲזַלְתּוּן', note: 'נוכחים (אתם) = אַנְתּוּן' },
+  { prompt: 'בָּתֹּוהִי', hint: '׳בתיו׳', answer: 'הוּא וּבָתֹּוהִי', note: 'כינוי ֹ-והִי שייך לגוף נסתר = הוּא' },
+  { prompt: 'אֱלָהַנָא', hint: '׳אלוהינו׳', answer: 'אֲנַחְנָא וֶאֱלָהַנָא', note: 'כינוי ַ-נָא שייך למדברים = אֲנַחְנָא / אֲנַחְנָה' },
+  { prompt: 'אַרְיָוָתִי', hint: '׳אריותיי׳', answer: 'אֲנָה וְאַרְיָוָתִי', note: 'כינוי ִ-י שייך למדבר = אֲנָה' },
+  { prompt: 'חֶלְמָךְ', hint: '׳חלומךָ׳', answer: 'אַנְתְּ וְחֶלְמָךְ', note: 'כינוי ָ-ךְ שייך לנוכח = אַנְתְּ' },
+  { prompt: 'טִפְרַיַּהּ', hint: '׳ציפורניהָ׳', answer: 'הִיא וְטִפְרַיַּהּ', note: 'כינוי ַ-יַּהּ שייך לנסתרת = הִיא' },
+  { prompt: 'קַרְנֵיכֹון', hint: '׳קרניכם׳', answer: 'אַנְתּוּן וְקַרְנֵיכֹון', note: 'כינוי ֵ-יכֹון שייך לנוכחים = אַנְתּוּן' },
+  { prompt: 'קִרְיַתְהֹם', hint: '׳עירם׳ (עזרא)', answer: 'הִמּוֹ וְקִרְיַתְהֹם', note: 'נסתרים בספר עזרא (-הֹם) = הִמּוֹ!' },
+  { prompt: 'כֻּתְלְהֹון', hint: '׳קירם׳ (דניאל)', answer: 'אִנּוּן / הִמּוֹן וְכֻתְלְהֹון', note: 'נסתרים בספר דניאל (-הֹון) = אִנּוּן / הִמּוֹן' },
+  { prompt: 'אָרְחָתְהֵון', hint: '׳דרכיהן׳', answer: 'אִנִּין וְאָרְחָתְהֵון', note: 'כינוי -הֵון (קרי hēn) שייך לנסתרות = אִנִּין' },
+  { prompt: 'כתבתי', hint: 'פועל בעבר', answer: 'אֲנָה כִּתְבֵת', note: 'מדבר (אני) = אֲנָה' },
+  { prompt: 'יצאתָ', hint: 'פועל בעבר', answer: 'אַנְתְּ נְפַקְתָּ', note: 'נוכח (אתה) = אַנְתְּ (כתיב: אנתה)' },
+  { prompt: 'עובדים (גוף א׳ רבים)', hint: 'בינוני פעיל', answer: 'אֲנַחְנָא פָּלְחִין', note: 'מדברים = אֲנַחְנָא (דניאל ג׳ 17)' },
+  { prompt: 'בְּנָתֵהּ', hint: '׳בנותיו׳', answer: 'הוּא וּבְנָתֵהּ', note: 'השם ברבות, אך הכינוי ֵ-הּ הוא של גוף נסתר = הוּא!' },
+  { prompt: 'חֵיוָתַהּ', hint: '׳חיותיהָ׳', answer: 'הִיא וְחֵיוָתַהּ', note: 'כינוי ַ-הּ שייך לנסתרת = הִיא' },
+  { prompt: 'שְׁמָהָתְכֹם', hint: '׳שמותיכם׳', answer: 'אַנְתּוּן וּשְׁמָהָתְכֹם', note: 'נוכחים (אתם) = אַנְתּוּן' },
+  { prompt: 'קֳדָמַי', hint: '׳לפניי׳', answer: 'אֲנָה — קֳדָמַי', note: 'כינוי ַ-י שייך למדבר = אֲנָה' },
+  { prompt: 'הן נפלו', hint: 'פועל בעבר', answer: 'אִנִּין נְפַלָה', note: 'נסתרות (הן) = אִנִּין (כתיב: אנון)' },
+  { prompt: 'הם בנו (עזרא)', hint: 'פועל בעבר', answer: 'הִמּוֹ בְּנֹו', note: 'נסתרים בעזרא = הִמּוֹ (בדניאל: אִנּוּן / הִמּוֹן)' },
+  { prompt: 'יְדֵיהֵון', hint: '׳ידיהן׳', answer: 'אִנִּין וִידֵיהֵון', note: 'כינוי ֵ-יהֵון שייך לנסתרות = אִנִּין' }
 ];
 
 // ---------- 5. DATA: EXPANDED LEXICON (105+ ENTRIES) ----------
@@ -1397,8 +1826,8 @@ document.querySelectorAll('#nounGroupSelector .seg-btn').forEach((btn) => {
 });
 renderNounTable('morphemes');
 
-// ---------- 11. SUFFIX BUILDER ----------
-let builderState = { wordId: 'elah_sg', personId: '3ms', corpus: 'daniel' };
+// ---------- 11. SUFFIX BUILDER (22 WORDS + SELF-GUESS MODE) ----------
+let builderState = { wordId: 'elah_sg', personId: '3ms', corpus: 'daniel', guessMode: false, revealed: true };
 
 function renderBuilder() {
   const wordChips = document.getElementById('builderWordChips');
@@ -1415,38 +1844,191 @@ function renderBuilder() {
 
   wordChips.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
     builderState.wordId = c.dataset.w;
+    if (builderState.guessMode) builderState.revealed = false;
     renderBuilder();
   }));
   personChips.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
     builderState.personId = c.dataset.p;
+    if (builderState.guessMode) builderState.revealed = false;
     renderBuilder();
   }));
 
   const w = SUFFIX_WORDS.find((x) => x.id === builderState.wordId);
+  const pObj = SUFFIX_PERSONS.find((p) => p.id === builderState.personId);
   const f = w.forms[builderState.personId];
   const formText = builderState.corpus === 'ezra' && f.arEzra ? f.arEzra : (f.arDaniel || f.ar);
 
-  resultBox.innerHTML = `
-    <div class="card-tag" style="background:rgba(255,255,255,0.14);color:var(--lavender);">${w.baseType}</div>
-    <div class="big-aramaic">${formText}</div>
-    <div class="meaning-pill">׳${f.tr}׳</div>
-    <div class="builder-breakdown">
-      <div><strong>פירוק ונימוק:</strong> ${f.rule}</div>
-    </div>
-  `;
+  const isHidden = builderState.guessMode && !builderState.revealed;
+  resultBox.classList.toggle('guess-hidden', isHidden);
+
+  if (isHidden) {
+    resultBox.innerHTML = `
+      <div class="card-tag" style="background:rgba(255,255,255,0.14);color:var(--lavender);">${w.label} + ${pObj.label}</div>
+      <div class="builder-guess-prompt">
+        חשבו: איזו צורה תתקבל?<br/>
+        <span style="font-size:14px;font-weight:500;opacity:0.9;">לחצו כאן לחשיפת ההטיה, התרגום והנימוק</span>
+      </div>
+    `;
+  } else {
+    resultBox.innerHTML = `
+      <div class="card-tag" style="background:rgba(255,255,255,0.14);color:var(--lavender);">${w.baseType}</div>
+      <div class="big-aramaic">${formText}</div>
+      <div class="meaning-pill">׳${f.tr}׳</div>
+      <div class="builder-breakdown">
+        <div><strong>פירוק ונימוק:</strong> ${f.rule}</div>
+      </div>
+    `;
+  }
 }
+
+document.getElementById('builderResult').addEventListener('click', () => {
+  if (builderState.guessMode && !builderState.revealed) {
+    builderState.revealed = true;
+    renderBuilder();
+  }
+});
+
+document.getElementById('builderGuessToggle').addEventListener('change', (e) => {
+  builderState.guessMode = e.target.checked;
+  builderState.revealed = !builderState.guessMode;
+  renderBuilder();
+});
 
 document.querySelectorAll('#corpusToggle .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#corpusToggle .seg-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     builderState.corpus = btn.dataset.corpus;
+    if (builderState.guessMode) builderState.revealed = false;
     renderBuilder();
   });
 });
 renderBuilder();
 
-// ---------- 12. SEGOLATE MACHINE ----------
+// ---------- 12A. INTERACTIVE PATTERNS EXPLORER ----------
+let patternExplorerState = {
+  group: 'all',
+  view: 'cards',
+  selectedWordIdx: {} // { [familyId]: number }
+};
+
+const PATTERN_FILTER_TABS = [
+  { id: 'all', label: 'כל המשקלים (9)' },
+  { id: 'segolates', label: '3 הסגוליים הסדירים (qaṭl / qiṭl / quṭl)' },
+  { id: 'penultimate', label: 'החריגים המלעיליים (מֶלֶךְ, אֶבֶן...)' },
+  { id: 'long', label: 'משקלי תנועה ארוכה (qāl / qVṭāl / qāṭil)' },
+  { id: 'special', label: 'סיומות (-וּ / -ָי) והרחבות שורש' }
+];
+
+function renderPatternsExplorer() {
+  const filterWrap = document.getElementById('patternGroupFilter');
+  const stage = document.getElementById('patternsExplorerStage');
+  if (!filterWrap || !stage) return;
+
+  filterWrap.innerHTML = PATTERN_FILTER_TABS.map((t) =>
+    `<button class="chip ${t.id === patternExplorerState.group ? 'active' : ''}" data-pg="${t.id}">${t.label}</button>`
+  ).join('');
+
+  filterWrap.querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      patternExplorerState.group = btn.dataset.pg;
+      renderPatternsExplorer();
+    });
+  });
+
+  const families = patternExplorerState.group === 'all'
+    ? PATTERN_FAMILIES
+    : PATTERN_FAMILIES.filter((f) => f.group === patternExplorerState.group);
+
+  if (patternExplorerState.view === 'table') {
+    stage.innerHTML = `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>קטגוריה</th><th>משקל</th><th>כלל הנטייה</th><th>נפרד (יחיד)</th><th>ביידוע / ברבים / עם כינוי</th></tr>
+          </thead>
+          <tbody>
+            ${families.map((fam) => `
+              <tr>
+                <td><span class="pattern-cat-pill ${fam.badgeClass}">${fam.badge}</span></td>
+                <td><strong>${fam.title}</strong></td>
+                <td>${fam.rule}</td>
+                <td class="aramaic">${fam.words.map((x) => x.w).join(', ')}</td>
+                <td class="aramaic">${fam.words.map((x) => `${x.def}${x.pl !== '—' ? ' / ' + x.pl : ''}`).join(' · ')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  stage.innerHTML = `
+    <div class="patterns-cards-grid">
+      ${families.map((fam) => {
+        const selIdx = patternExplorerState.selectedWordIdx[fam.id] || 0;
+        const activeWord = fam.words[selIdx] || fam.words[0];
+        return `
+          <div class="pattern-card ${fam.tone}">
+            <div class="pattern-badge-row">
+              <span class="pattern-cat-pill ${fam.badgeClass}">${fam.badge}</span>
+              <span class="pattern-words-label">${fam.words.length} דוגמאות ללחיצה</span>
+            </div>
+            <h4>${fam.title}</h4>
+            <p class="pattern-rule-text">${fam.rule}</p>
+
+            <div>
+              <span class="pattern-words-label">בחרו מילה לבדיקת הנטייה:</span>
+              <div class="pattern-word-chips" style="margin-block-start:6px;">
+                ${fam.words.map((wd, wIdx) =>
+                  `<button type="button" class="pword-btn ${wIdx === selIdx ? 'active' : ''}" data-fam="${fam.id}" data-widx="${wIdx}">${wd.w}</button>`
+                ).join('')}
+              </div>
+            </div>
+
+            <div class="pattern-morph-stage">
+              <div class="morph-steps-grid">
+                <div class="morph-cell">
+                  <span class="morph-cell-label">מיודע</span>
+                  <span class="morph-cell-val">${activeWord.def}</span>
+                </div>
+                <div class="morph-cell">
+                  <span class="morph-cell-label">רבים נפרד</span>
+                  <span class="morph-cell-val">${activeWord.pl}</span>
+                </div>
+                <div class="morph-cell">
+                  <span class="morph-cell-label">רבים מיודע / כינוי</span>
+                  <span class="morph-cell-val">${activeWord.suf}</span>
+                </div>
+              </div>
+              <div class="morph-tip">★ ${activeWord.tip}</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  stage.querySelectorAll('.pword-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      patternExplorerState.selectedWordIdx[btn.dataset.fam] = Number(btn.dataset.widx);
+      renderPatternsExplorer();
+    });
+  });
+}
+
+document.querySelectorAll('#patternViewToggle .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#patternViewToggle .seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    patternExplorerState.view = btn.dataset.view;
+    renderPatternsExplorer();
+  });
+});
+renderPatternsExplorer();
+
+// ---------- 12B. SEGOLATE MACHINE (EXPLICIT LTR ENGLISH CHAIN) ----------
 let activeSegolateIdx = 0;
 function renderSegolateMachine() {
   const chips = document.getElementById('segolateChips');
@@ -1463,9 +2045,9 @@ function renderSegolateMachine() {
 
   const item = SEGOLATES[activeSegolateIdx];
   stage.innerHTML = `
-    <div><strong>משקל קדום:</strong> <span class="en">${item.pattern}</span> · <strong>מקבילה בעברית:</strong> ${item.hebrew}</div>
-    <div class="step-flow">
-      ${item.steps.map((st, idx) => `<span class="step-node">${st}</span>${idx < item.steps.length - 1 ? '<span>←</span>' : ''}`).join('')}
+    <div><strong>משקל קדום:</strong> <span class="en" dir="ltr">${item.pattern}</span> · <strong>מקבילה בעברית:</strong> ${item.hebrew}</div>
+    <div class="step-flow-ltr" dir="ltr">
+      ${item.steps.map((st, idx) => `<span class="step-node">${st}</span>${idx < item.steps.length - 1 ? '<span aria-hidden="true">→</span>' : ''}`).join('')}
     </div>
     <div class="mt-16">
       <strong>יידוע:</strong> <span class="aramaic">${item.definite}</span> &nbsp;|&nbsp;
@@ -1474,6 +2056,81 @@ function renderSegolateMachine() {
   `;
 }
 renderSegolateMachine();
+
+// ---------- 12C. SELF-CHECK DECKS (20 DEMONSTRATIVES & 20 PRONOUNS) ----------
+function setupSelfCheckDeck({ items, gridId, revealBtnId, hideBtnId, shuffleBtnId, isDemo }) {
+  let deck = items.map((it, idx) => ({ ...it, _id: idx, revealed: false }));
+
+  function render() {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    grid.innerHTML = deck.map((card, i) => `
+      <button type="button" class="selfcheck-card ${card.revealed ? 'revealed' : ''}" data-idx="${i}">
+        <div>
+          <div class="sc-top-row">
+            <span class="sc-hint-pill">${isDemo ? (card.dist === 'קרוב' ? 'לקרוב' : 'לרחוק') : card.hint}</span>
+            <span class="tiny-muted">#${i + 1}</span>
+          </div>
+          <div class="sc-prompt mt-16">${card.prompt}</div>
+          ${isDemo ? `<div class="sc-gloss">׳${card.gloss}׳</div>` : ''}
+        </div>
+        ${card.revealed ? `
+          <div class="sc-answer-box">
+            <div class="sc-answer-aramaic">${card.answer}</div>
+            <div class="sc-answer-note">${card.note}</div>
+          </div>
+        ` : `
+          <div class="sc-tap-cue">לחצו לחשיפת התשובה ←</div>
+        `}
+      </button>
+    `).join('');
+
+    grid.querySelectorAll('.selfcheck-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        deck[idx].revealed = !deck[idx].revealed;
+        render();
+      });
+    });
+  }
+
+  document.getElementById(revealBtnId).addEventListener('click', () => {
+    deck.forEach((c) => { c.revealed = true; });
+    render();
+  });
+  document.getElementById(hideBtnId).addEventListener('click', () => {
+    deck.forEach((c) => { c.revealed = false; });
+    render();
+  });
+  document.getElementById(shuffleBtnId).addEventListener('click', () => {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    deck.forEach((c) => { c.revealed = false; });
+    render();
+  });
+
+  render();
+}
+
+setupSelfCheckDeck({
+  items: DEMO_SELF_CHECK,
+  gridId: 'demoSelfCheckGrid',
+  revealBtnId: 'demoRevealAllBtn',
+  hideBtnId: 'demoHideAllBtn',
+  shuffleBtnId: 'demoShuffleBtn',
+  isDemo: true
+});
+
+setupSelfCheckDeck({
+  items: PRONOUN_SELF_CHECK,
+  gridId: 'pronSelfCheckGrid',
+  revealBtnId: 'pronRevealAllBtn',
+  hideBtnId: 'pronHideAllBtn',
+  shuffleBtnId: 'pronShuffleBtn',
+  isDemo: false
+});
 
 // ---------- 13. LEXICON ----------
 let lexiconState = { cat: 'הכול', query: '', hideMeanings: false };
