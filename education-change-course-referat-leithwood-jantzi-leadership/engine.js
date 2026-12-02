@@ -118,6 +118,17 @@
     e.preventDefault();
   });
   addEventListener('click', (e) => { if (!e.target.closest('#panel, #dots, #fs')) go(cur + 1); });
+  // mouse wheel: down = next, up = back. One step per gesture: a trackpad or a free-spinning wheel
+  // sends dozens of events, so after a step we wait until the wheel has been quiet for 250ms.
+  let wheelLock = false, wheelQuiet = 0;
+  addEventListener('wheel', (e) => {
+    if ((e.target.closest && e.target.closest('#panel')) || Math.abs(e.deltaY) < 4) return; // the notes panel scrolls normally
+    e.preventDefault();
+    clearTimeout(wheelQuiet); wheelQuiet = setTimeout(() => (wheelLock = false), 250);
+    if (wheelLock) return;
+    wheelLock = true;
+    go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
 
   // fullscreen: the F key or the corner button; the label follows the real state (Esc included)
   function toggleFs() {
