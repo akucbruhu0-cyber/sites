@@ -69,6 +69,7 @@ input.web, textarea.web { background: var(--web-bg); border-color: var(--web); }
 .seg label { position: relative; }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
 .seg span { display: block; padding: .5rem 1rem; border-radius: 6px; cursor: pointer; }
+@media (max-width: 420px) { .seg span { padding: .5rem .6rem; font-size: .92rem; } }
 .seg input:checked + span { background: var(--ink); color: var(--paper); }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 
@@ -90,7 +91,8 @@ input.web, textarea.web { background: var(--web-bg); border-color: var(--web); }
 .banner .textbtn { padding: 0; min-height: 0; text-decoration: underline; }
 .demo { margin: 0; padding: .55rem .9rem; border-inline-start: 3px solid var(--rule); color: var(--muted); font-size: .92rem; }
 .demo .textbtn { padding: 0; min-height: 0; }
-body[data-type="chapter"] .only-journal, body[data-type="journal"] .only-chapter { display: none; }
+body[data-type="journal"] [data-show]:not([data-show~="journal"]), body[data-type="chapter"] [data-show]:not([data-show~="chapter"]),
+body[data-type="book"] [data-show]:not([data-show~="book"]) { display: none; }
 
 /* output */
 .out { display: grid; gap: .9rem; align-content: start; min-width: 0; }
@@ -212,10 +214,11 @@ details .field { margin-top: .6rem; }
   <form id="f" class="form" autocomplete="off" novalidate>
     <div class="row-top">
       <fieldset class="group">
-        <legend>איפה פורסם המאמר</legend>
+        <legend>סוג המקור</legend>
         <div class="seg">
-          <label><input type="radio" name="type" value="journal" checked><span>כתב עת</span></label>
-          <label><input type="radio" name="type" value="chapter"><span>ספר ערוך</span></label>
+          <label><input type="radio" name="type" value="journal" checked><span>מאמר בכתב עת</span></label>
+          <label><input type="radio" name="type" value="chapter"><span>פרק בספר</span></label>
+          <label><input type="radio" name="type" value="book"><span>ספר שלם</span></label>
         </div>
       </fieldset>
       <label class="field"><span class="lbl">שפת המקור</span>
@@ -243,7 +246,7 @@ details .field { margin-top: .6rem; }
       <button type="button" class="textbtn" id="sc" hidden>להמיר ל-sentence case כנדרש ב-APA</button>
     </div>
 
-    <div class="group only-journal" data-seg="source">
+    <div class="group" data-show="journal" data-seg="source">
       <label class="field"><span class="lbl">שם כתב העת</span>
         <input name="journal" dir="auto" placeholder="שם מלא, ללא קיצורים">
       </label>
@@ -255,7 +258,7 @@ details .field { margin-top: .6rem; }
       <p class="hint">יש מספר מאמר במקום עמודים? כתבו בשדה העמודים: Article e0123</p>
     </div>
 
-    <div class="group only-chapter" data-seg="source">
+    <div class="group" data-show="chapter" data-seg="source">
       <fieldset class="group">
         <legend>עורכי הספר</legend>
         <div class="people" id="editors"></div>
@@ -265,10 +268,12 @@ details .field { margin-top: .6rem; }
         <select name="role"><option>עורך</option><option>עורכת</option></select>
       </label>
       <label class="field"><span class="lbl">שם הספר</span><input name="book" dir="auto"></label>
-      <div class="row2">
-        <label class="field"><span class="lbl">הוצאה לאור</span><input name="publisher" dir="auto"></label>
-        <label class="field"><span class="lbl">עמודי הפרק</span><input name="cpages" dir="auto" placeholder="423–426"></label>
-      </div>
+      <label class="field"><span class="lbl">עמודי הפרק</span><input name="cpages" dir="auto" placeholder="423–426"></label>
+    </div>
+
+    <div class="row2" data-show="chapter book" data-seg="source">
+      <label class="field"><span class="lbl">הוצאה לאור</span><input name="publisher" dir="auto"></label>
+      <label class="field" data-show="book" data-seg="title"><span class="lbl">מהדורה</span><input name="edition" dir="auto" placeholder="ריק אם ראשונה"></label>
     </div>
 
     <label class="field" data-seg="link"><span class="lbl">DOI או קישור</span>
@@ -356,7 +361,7 @@ details .field { margin-top: .6rem; }
 <script>
 const $ = s => document.querySelector(s);
 const form = $('#f');
-const FIELDS = ['type', 'lang', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'book', 'cpages', 'publisher', 'role', 'link'];
+const FIELDS = ['type', 'lang', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'book', 'cpages', 'publisher', 'edition', 'role', 'link'];
 const DEFAULTS = { type: 'journal', role: 'עורך' };
 // Shown (greyed) while the form is empty: the real formatter applied to placeholder words, so the structure is visible.
 const SAMPLE = {
@@ -410,6 +415,7 @@ function render() {
   const empty = !hasContent(r);
   form.elements.lang.options[0].text = `אוטומטי (${auto === 'he' ? 'עברית' : 'English'})`;
   document.body.dataset.type = r.type;
+  $('label[for="title"]').textContent = r.type === 'book' ? 'שם הספר' : r.type === 'chapter' ? 'כותרת הפרק' : 'כותרת המאמר';
   document.body.classList.toggle('empty', empty);
   $('#role-field').hidden = !(lang === 'he' && filled(r.editors).length <= 1);
   $('#sc').hidden = !(lang === 'en' && APA.looksTitleCase(r.title) && APA.sentenceCase(r.title) !== r.title);
@@ -435,7 +441,7 @@ function render() {
 
 // mode: '' = the user's own data, 'demo' = the default example, 'ai' = filled by Gemini (fields get marked).
 function fill(r = {}, mode = '') {
-  for (const n of FIELDS) form.elements[n].value = String((n === 'type' ? (r.type === 'chapter' ? 'chapter' : '') : r[n]) || DEFAULTS[n] || '');
+  for (const n of FIELDS) form.elements[n].value = String((n === 'type' ? (['chapter', 'book'].includes(r.type) ? r.type : '') : r[n]) || DEFAULTS[n] || '');
   for (const id of ['authors', 'editors']) {
     const box = $('#' + id);
     box.replaceChildren();
@@ -602,29 +608,29 @@ const HE_FIELDS = { authors: PEOPLE, editors: PEOPLE, title: STR, journal: STR, 
 const SCHEMA = {
   type: 'object',
   properties: {
-    type: { type: 'string', enum: ['journal', 'chapter'] }, language: { type: 'string', enum: ['he', 'en'] },
+    type: { type: 'string', enum: ['journal', 'chapter', 'book'] }, language: { type: 'string', enum: ['he', 'en'] },
     authors: PEOPLE, year: STR, title: STR, journal: STR, volume: STR, issue: STR, pages: STR,
-    editors: PEOPLE, book: STR, publisher: STR, doi: STR,
+    editors: PEOPLE, book: STR, publisher: STR, edition: STR, doi: STR,
     he: { type: 'object', properties: HE_FIELDS, required: Object.keys(HE_FIELDS) },
   },
-  required: ['type', 'language', 'authors', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'editors', 'book', 'publisher', 'doi', 'he'],
+  required: ['type', 'language', 'authors', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'editors', 'book', 'publisher', 'edition', 'doi', 'he'],
 };
 const HE_RULE = `translate the title and the book title into Hebrew; translate the journal name (use its established Hebrew name if one exists); transliterate people's names and the publisher into Hebrew letters (e.g. family "Smith", given "John" → family "סמית'", given "ג'ון").`;
-const PROMPT = `Extract bibliographic metadata for an APA 7 reference from the first pages of this scholarly document (a journal article or a chapter in an edited book).
+const PROMPT = `Extract bibliographic metadata for an APA 7 reference from the first pages of this scholarly document (a journal article, a chapter in an edited book, or a whole book).
 Use only what is printed in the document or its file name. Use "" (or []) for anything not found. Never guess.
-- type: "journal" for a journal article, "chapter" for a chapter in an edited book.
+- type: "journal" for a journal article, "chapter" for a chapter in an edited book, "book" for a whole book (its title page / copyright page).
 - language: "he" if the article itself is written in Hebrew, otherwise "en". Take every field in the article's own language (for a Hebrew article ignore English translations of the title, names or journal).
 - authors / editors: every person, in printed order. family = surname, given = given names exactly as printed. For an organization as author put its full name in family and leave given "".
 - year: the publication year of the article (a Hebrew year such as תשפ"ד if that is what is printed).
-- title: the full article or chapter title, including a subtitle after a colon. For English titles use APA sentence case (capitalize only the first word, the first word after a colon, proper nouns and acronyms).
+- title: the full article, chapter or book title, including a subtitle after a colon. For English titles use APA sentence case (capitalize only the first word, the first word after a colon, proper nouns and acronyms).
 - journal: the full journal name, no abbreviations. volume, issue: as printed, numbers only. pages: the article's page range like "45-67", or "Article <number>" if it uses an article number instead of pages.
-- book, publisher: for chapters only.
+- book: the edited book's title, for chapters only. publisher: for chapters and books. edition: for books, only if not the first (e.g. "2"), else "".
 - doi: the DOI only (e.g. 10.1037/abc0000123). If there is no DOI, the article's URL if printed, else "".
 - he: only when the article is NOT in Hebrew, a Hebrew version of its text fields for a Hebrew reference list: ${HE_RULE} For a Hebrew article leave every field of he empty.`;
 
 // Fields a complete reference needs; whatever is still empty after the PDF goes to a web search.
-const NEED = { journal: ['authors', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'doi'], chapter: ['authors', 'year', 'title', 'editors', 'book', 'publisher', 'pages', 'doi'] };
-const LABELS = { authors: 'מחברים', year: 'שנה', title: 'כותרת', journal: 'כתב העת', volume: 'כרך', issue: 'גיליון', pages: 'עמודים', doi: 'DOI', editors: 'עורכים', book: 'שם הספר', publisher: 'הוצאה לאור' };
+const NEED = { journal: ['authors', 'year', 'title', 'journal', 'volume', 'issue', 'pages', 'doi'], chapter: ['authors', 'year', 'title', 'editors', 'book', 'publisher', 'pages', 'doi'], book: ['authors', 'year', 'title', 'publisher'] };
+const LABELS = { edition: 'מהדורה', authors: 'מחברים', year: 'שנה', title: 'כותרת', journal: 'כתב העת', volume: 'כרך', issue: 'גיליון', pages: 'עמודים', doi: 'DOI', editors: 'עורכים', book: 'שם הספר', publisher: 'הוצאה לאור' };
 const isEmpty = v => (Array.isArray(v) ? !v.some(p => p && String((p.family || '') + (p.given || '')).trim()) : !String(v ?? '').trim());
 function parseJson(text) {
   try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { return null; }
@@ -672,12 +678,12 @@ async function extractFromPdf(key, model, b64, trimmed, fileName) {
 
 // Stage 2: only if fields are still empty. Text only (the PDF is not sent again) + Google Search; fills empty fields only.
 async function completeFromWeb(key, model, g) {
-  const missing = NEED[g.type === 'chapter' ? 'chapter' : 'journal'].filter(k => isEmpty(g[k]));
+  const missing = (NEED[g.type] || NEED.journal).filter(k => isEmpty(g[k]));
   if (!missing.length || isEmpty(g.title)) return [];
   const { he, ...known } = g;
   const wantHe = g.language === 'en';
   const text = await callGemini(key, model, {
-    contents: [{ parts: [{ text: `Complete APA 7 reference metadata for one specific scholarly ${g.type === 'chapter' ? 'book chapter' : 'journal article'}.
+    contents: [{ parts: [{ text: `Complete APA 7 reference metadata for one specific scholarly ${{ chapter: 'book chapter', book: 'book' }[g.type] || 'journal article'}.
 Known metadata (JSON): ${JSON.stringify(known)}
 Missing fields: ${missing.join(', ')}.
 Use Google Search to find the missing fields for this exact work: match the title and the authors. Prefer the DOI record (doi.org, Crossref), the publisher's or the journal's page, or a library catalog. Fill a field only when a source confirms it for this exact work, otherwise "". Some works have no issue number or DOI.
@@ -705,7 +711,7 @@ function toRaw(g, useHe) {
   const pick = k => (isEmpty(t[k]) ? g[k] : t[k]);
   const chapter = g.type === 'chapter';
   const r = {
-    type: chapter ? 'chapter' : 'journal', authors: pick('authors'), editors: pick('editors'), year: g.year, title: pick('title'),
+    type: ['chapter', 'book'].includes(g.type) ? g.type : 'journal', edition: g.edition, authors: pick('authors'), editors: pick('editors'), year: g.year, title: pick('title'),
     journal: pick('journal'), volume: g.volume, issue: g.issue, book: pick('book'), publisher: pick('publisher'), link: g.doi,
     [chapter ? 'cpages' : 'pages']: g.pages,
   };

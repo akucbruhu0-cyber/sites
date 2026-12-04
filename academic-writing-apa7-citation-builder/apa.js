@@ -1,4 +1,4 @@
-// APA 7 formatter: journal article + chapter in edited book, Hebrew and English sources.
+// APA 7 formatter: journal article, chapter in an edited book, and a whole book; Hebrew and English sources.
 // Hebrew rules follow the YVC library guide (aparules_heb_7th_ed): ו instead of &, א' initials, ואחרים, עמ'.
 (function (root) {
   const HE = /[֐-׿]/;
@@ -54,9 +54,22 @@
     return doi ? 'https://doi.org/' + doi[0] : s;
   }
 
+  // "2" → "2nd ed." / "מהדורה 2"; anything else (Rev. ed.) is kept as typed.
+  function edition(s, lang) {
+    const n = clean(s).replace(/^(מהדורה|מהד['׳]?|ed\.?|edition)\s*/i, '').replace(/\s*(ed\.?|edition)$/i, '');
+    if (!/^\d+$/.test(n)) return n;
+    if (lang === 'he') return `מהדורה ${n}`;
+    const t = +n % 100, suf = t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[t % 10] || 'th');
+    return `${n}${suf} ed.`;
+  }
+
   // A run is a plain string or {i: text} for italics. Each segment maps to one group of form fields.
   function source(d, lang) {
     const p = pages(d.pages);
+    if (d.type === 'book') {
+      const pub = clean(d.publisher);
+      return pub ? [endWith(pub, /[.]$/)] : [];
+    }
     if (d.type === 'chapter') {
       const eds = named(d.editors);
       const role = lang === 'he' ? (eds.length > 1 ? 'עורכים' : d.editorRole || 'עורך') : eds.length > 1 ? 'Eds.' : 'Ed.';
@@ -74,15 +87,19 @@
     const lang = detectLang(d);
     const authors = named(d.authors);
     const year = clean(d.year) || (lang === 'he' ? 'ללא תאריך' : 'n.d.');
-    const title = endWith(clean(d.title), /[.?!]$/);
+    // A book's title is italic and carries the edition: *Title* (2nd ed.).
+    const t = clean(d.title), ed = d.type === 'book' ? edition(d.edition, lang) : '';
+    const title = d.type !== 'book' ? endWith(t, /[.?!]$/)
+      : !t ? '' : ed ? [{ i: t }, ` (${ed}).`] : [{ i: t }, /[.?!]$/.test(t) ? '' : '.'];
+    const titleRuns = Array.isArray(title) ? title : [title];
     const segs = [];
     if (authors.length) {
       // A person ends with initials (J. / א' / ג"מ); only an organization as last author needs a period before the date.
       const names = joinNames(authors.map(surnameFirst), lang);
       const lastIsOrg = !(clean(last(authors).family) && clean(last(authors).given));
-      segs.push(['authors', [lastIsOrg ? endWith(names, /[.]$/) : names]], ['date', [`(${year}).`]], ['title', [title]]);
+      segs.push(['authors', [lastIsOrg ? endWith(names, /[.]$/) : names]], ['date', [`(${year}).`]], ['title', titleRuns]);
     } else {
-      segs.push(['title', [title]], ['date', [`(${year}).`]]);
+      segs.push(['title', titleRuns], ['date', [`(${year}).`]]);
     }
     segs.push(['source', source(d, lang)], ['link', [link(d.link)]]);
 
@@ -94,9 +111,10 @@
       }))
       .filter(s => s.text.trim());
 
-    const req = d.type === 'chapter'
-      ? [['title', 'כותרת הפרק'], ['year', 'שנה'], ['book', 'שם הספר'], ['publisher', 'הוצאה לאור']]
-      : [['title', 'כותרת המאמר'], ['year', 'שנה'], ['journal', 'שם כתב העת'], ['volume', 'כרך']];
+    const req = {
+      chapter: [['title', 'כותרת הפרק'], ['year', 'שנה'], ['book', 'שם הספר'], ['publisher', 'הוצאה לאור']],
+      book: [['title', 'שם הספר'], ['year', 'שנה'], ['publisher', 'הוצאה לאור']],
+    }[d.type] || [['title', 'כותרת המאמר'], ['year', 'שנה'], ['journal', 'שם כתב העת'], ['volume', 'כרך']];
     const missing = req.filter(([k]) => !clean(d[k])).map(([, label]) => label);
     if (!authors.length) missing.unshift('מחברים');
 
@@ -118,6 +136,8 @@
     const title = clean(d.title).replace(/[.]$/, '');
     if (!fam.length) {
       if (!title) return null;
+      // No author: a book's title stands bare (italic in the guide), an article's goes in quotes.
+      if (d.type === 'book') return { paren: `(${title}, ${year})`, narrative: `${title} (${year})` };
       return he
         ? { paren: `("${title}", ${year})`, narrative: `"${title}" (${year})` }
         : { paren: `("${title},", ${year})`.replace(',",', ',"'), narrative: `"${title}" (${year})` };
