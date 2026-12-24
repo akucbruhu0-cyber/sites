@@ -364,6 +364,12 @@
     transBadge.hidden = true;
     transWrap.appendChild(transBadge);
 
+    const feedback = document.createElement("div");
+    feedback.className = "verse-feedback";
+    feedback.dataset.feedbackFor = block.translationId;
+    feedback.hidden = true;
+    transWrap.appendChild(feedback);
+
     section.appendChild(transWrap);
     section.appendChild(renderVerbTable(block.verbs));
     if (block.nounGroups && block.nounGroups.length > 0) {
@@ -556,6 +562,67 @@
 
   function clearFieldCheckState(el) {
     el.classList.remove("is-correct", "is-wrong", "is-empty");
+    const feedback = containerEl.querySelector(`[data-feedback-for="${el.dataset.fieldId}"]`);
+    if (feedback) {
+      feedback.hidden = true;
+      feedback.replaceChildren();
+    }
+  }
+
+  // מציג את התרגום שנכתב, ומסמן בו רק את המילים הבעייתיות.
+  // התיקון עצמו (.vw-fix) נחשף רק עם "חשוף תשובות נכונות".
+  function renderVerseFeedback(id, parts) {
+    const host = containerEl.querySelector(`[data-feedback-for="${id}"]`);
+    if (!host || !parts) return;
+
+    const LABELS = { wrong: "תרגום שגוי", extra: "מילה מיותרת", missing: "חסרה מילה" };
+    const line = document.createElement("p");
+    line.className = "vw-line";
+
+    // מילים חסרות רצופות מוצגות כסימן אחד
+    const items = [];
+    parts.forEach((p) => {
+      const last = items[items.length - 1];
+      if (p.kind === "missing" && last && last.kind === "missing") {
+        last.expected += " " + p.expected;
+        last.count++;
+      } else {
+        items.push({ ...p, count: 1 });
+      }
+    });
+
+    items.forEach((p) => {
+      const word = document.createElement(p.kind === "ok" ? "span" : "mark");
+      word.className = `vw vw-${p.kind}`;
+      word.textContent = p.kind === "missing" ? (p.count > 1 ? `חסרות ${p.count} מילים` : "חסרה מילה") : p.text;
+      if (p.kind !== "ok") {
+        word.title = LABELS[p.kind];
+        if (p.kind !== "missing") word.setAttribute("aria-label", `${p.text}: ${LABELS[p.kind]}`);
+        if (p.expected) {
+          const fix = document.createElement("span");
+          fix.className = "vw-fix";
+          fix.textContent = p.expected;
+          fix.hidden = !isRevealed;
+          word.appendChild(fix);
+        }
+      }
+      line.append(word, " ");
+    });
+
+    const count = (kind) => parts.filter((p) => p.kind === kind).length;
+    const summary = document.createElement("p");
+    summary.className = "vw-summary";
+    summary.textContent = [
+      [count("wrong"), "לתיקון"],
+      [count("extra"), "מיותרות"],
+      [count("missing"), "חסרות"]
+    ]
+      .filter(([n]) => n)
+      .map(([n, label]) => `${label}: ${n}`)
+      .join(" · ");
+
+    host.replaceChildren(line, summary);
+    host.hidden = false;
   }
 
   function clearAllCheckStates() {
@@ -586,6 +653,7 @@
         el.classList.add("is-empty");
       } else {
         el.classList.add("is-wrong");
+        renderVerseFeedback(id, result.parts);
       }
     });
 
@@ -597,6 +665,10 @@
   function applyRevealState() {
     btnReveal.setAttribute("aria-pressed", String(isRevealed));
     btnReveal.textContent = isRevealed ? "הסתר תשובות נכונות" : "חשוף תשובות נכונות";
+
+    containerEl.querySelectorAll(".vw-fix").forEach((fix) => {
+      fix.hidden = !isRevealed;
+    });
 
     const badges = containerEl.querySelectorAll("[data-reveal-for]");
     badges.forEach((badge) => {
