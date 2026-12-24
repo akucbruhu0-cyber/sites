@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ארמית מקראית (תשפ"ז) — תרגול אינטראקטיבי וייצוא PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sticky-chrome no-print">
+    <header class="app-toolbar" aria-label="סרגל כלים ראשי">
+      <div class="toolbar-inner">
+        <div class="brand">
+          <span class="brand-title">ארמית מקראית (תשפ״ז)</span>
+          <span class="brand-sub">תרגול אינטראקטיבי · ד״ר אוהד אבודרהם</span>
+        </div>
+
+        <nav class="doc-tabs" role="tablist" aria-label="בחירת דף עבודה">
+          <button type="button" class="doc-tab is-active" role="tab" aria-selected="true" data-doc="hw6">
+            תרגול בית ו׳
+          </button>
+          <button type="button" class="doc-tab" role="tab" aria-selected="false" data-doc="quiz3">
+            בוחן ג׳ (דוגמה)
+          </button>
+        </nav>
+
+        <div class="toolbar-actions">
+          <div class="zoom-controls" role="group" aria-label="זום תצוגה">
+            <button type="button" id="btn-zoom-out" class="zoom-btn" title="הקטן תצוגה" aria-label="הקטן תצוגה">−</button>
+            <button type="button" id="btn-zoom-reset" class="zoom-readout" title="איפוס זום ל־100%" aria-label="איפוס זום ל־100%">100%</button>
+            <button type="button" id="btn-zoom-in" class="zoom-btn" title="הגדל תצוגה" aria-label="הגדל תצוגה">+</button>
+          </div>
+          <button type="button" id="btn-clear" class="tool-btn tool-btn-ghost" title="נקה את התשובות בדף הנוכחי">
+            נקה תשובות
+          </button>
+          <button type="button" id="btn-export-top" class="tool-btn tool-btn-primary">
+            ייצוא ל־PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="niqqud-dock" aria-label="לוח ניקוד מהיר להקלדה">
+      <div class="niqqud-dock-inner">
+        <span class="niqqud-label">ניקוד:</span>
+        <div class="niqqud-keys" id="niqqud-keys"></div>
+        <button type="button" class="niqqud-backspace" id="btn-strip-last-mark" title="הסר סימן ניקוד אחרון לפני הסמן">
+          הסר ניקוד מהאות
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <main class="workspace">
+    <div id="zoom-viewport" class="zoom-viewport">
+      <div id="worksheet-container" class="worksheet-container"></div>
+    </div>
+
+    <section class="bottom-bar no-print" aria-label="בדיקה וחשיפת תשובות">
+      <div class="bottom-bar-inner">
+        <div class="action-buttons">
+          <button type="button" id="btn-check" class="action-btn action-btn-check">
+            בדוק תשובות
+          </button>
+          <button type="button" id="btn-reveal" class="action-btn action-btn-reveal" aria-pressed="false">
+            חשוף תשובות נכונות
+          </button>
+          <button type="button" id="btn-export-bottom" class="action-btn action-btn-export">
+            ייצוא ל־PDF
+          </button>
+        </div>
+        <div id="score-summary" class="score-summary" hidden aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="checker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
