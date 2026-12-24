@@ -20,14 +20,16 @@ function numbers(c) { let i = 0; const o = {}; for (const m of c.msgs) if (m.typ
 function rows(c) {
   const nums = numbers(c);
   /* שורת תאריך נכנסת רק כשהשיחה נמשכת יותר מיום. ביום אחד התאריך כתוב בפרטים שמעל הטבלה */
-  const many = new Set(c.msgs.map(m => m.date).filter(Boolean)).size > 1; let day = '';
-  return c.msgs.filter(m => !blank(m)).flatMap(m => { const d = many && m.date && m.date !== day; if (d) day = m.date; return d ? [{ sys: dmy(m.date) }, m] : [m]; }).map(m => m.sys ? m : m.type === 'system' ? { m, sys: `[${m.text || ''}]` } : {
+  let day = '';
+  return c.msgs.filter(m => !blank(m)).flatMap(m => { const d = m.date && m.date !== day && `[${passed(day, m.date)}: ${dmy(m.date)}]`; day = m.date || day; return d ? [{ sys: d }, m] : [m]; }).map(m => m.sys ? m : m.type === 'system' ? { m, sys: `[${m.text || ''}]` } : {
     m, n: nums[m.id], time: m.time, who: nameOf(c, m.from) + ':', content: content(m), type: TYPES[m.type],
     reply: nums[m.reply] || '', react: m.rx.map(r => `${r.e} ${nameOf(c, r.by)}`).join(', '),
     note: [m.fwd && 'הועברה', m.edited && 'נערכה', m.note].filter(Boolean).join('; ')
   });
 }
 const dmy = d => { const [y, m, x] = d.split('-').map(Number); return `${x}.${m}.${y}`; };
+/* מה קרה בין שתי הודעות: תחילת השיחה, מעבר יום או כמה ימים */
+const passed = (a, b) => { const n = a && Math.round((Date.parse(b) - Date.parse(a)) / 864e5); return !a ? 'תאריך' : n < 0 ? 'תאריך מוקדם יותר' : n === 1 ? 'עבר יום' : n === 2 ? 'עברו יומיים' : `עברו ${n} ימים`; };
 function dayRange(c) { const d = c.msgs.filter(m => m.date && !blank(m)).map(m => m.date).sort(); return !d.length ? '' : d[0] === d.at(-1) ? dmy(d[0]) : `${d[0].slice(0, 4) === d.at(-1).slice(0, 4) ? dmy(d[0]).slice(0, -5) : dmy(d[0])}–${dmy(d.at(-1))}`; }
 function meta(c) {
   const v = { kind: c.group ? 'קבוצה' : 'שיחה פרטית', date: c.date || dayRange(c), context: c.context, people: c.people.map(p => p.info ? `${p.name} (${p.info})` : p.name).join('; ') };
@@ -37,6 +39,7 @@ function meta(c) {
 const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD לפי השעון המקומי
 const now = () => new Date().toTimeString().slice(0, 5);
 const COLORS = ['#a0652a', '#1f7aad', '#c2347a', '#5b56c9', '#1d8161', '#b8492b', '#7a6a00', '#8a3fa8'];
 const DEF = { font: 'David', size: 12, look: 'grid', head: '#38761d', meta: true, thumbs: false, table: true, phone: true, hide: [] };
@@ -88,6 +91,7 @@ function clean(d) {
   });
   /* שיחות מגרסה קודמת: התאריך היה רק בפרטי השיחה */
   for (const c of convs) { const x = /^(\d{1,2})[./](\d{1,2})[./](20\d\d)$/.exec(c.date.trim()); if (x && c.msgs.length && c.msgs.every(m => !m.date)) { for (const m of c.msgs) m.date = `${x[3]}-${x[2].padStart(2, '0')}-${x[1].padStart(2, '0')}`; c.date = ''; } }
+  for (const c of convs) for (const l of [c.msgs, [...c.msgs].reverse()]) { let d = ''; for (const m of l) d = m.date ||= d; } // הודעה בלי תאריך מקבלת את של השכנה
   const f = d.fmt || {};
   return { convs, cur: id(d.cur), fmt: { ...DEF, font: FONTS.includes(f.font) ? f.font : DEF.font, size: Math.min(20, Math.max(8, +f.size || 12)), look: f.look === 'lines' ? 'lines' : 'grid', head: col(f.head, DEF.head),
     ...Object.fromEntries(['meta', 'thumbs', 'table', 'phone'].map(k => [k, typeof f[k] === 'boolean' ? f[k] : DEF[k]])), hide: COLS.map(x => x[0]).filter(k => Array.isArray(f.hide) && f.hide.includes(k)) } };
@@ -209,17 +213,22 @@ const replyOpts = (c, m, nums, all) => '<option value="">–</option>' + opts(c.
 const fillReply = e => { const el = e.target; if (el.matches?.('#grid .rep') && el.options.length < 3) el.innerHTML = replyOpts(cur(), msg(rowOf(el)), numbers(cur()), true); };
 const count = n => n === 1 ? 'הודעה אחת' : `${n} הודעות`;
 
+/* הודעת המערכת שמעל ההודעה הראשונה של כל יום */
+function dayRow(c, i) {
+  const m = c.msgs[i], p = c.msgs[i - 1]; if (p && p.date === m.date) return '';
+  return `<tr class="day"><td colspan="9"><label>${m.date ? passed(p?.date, m.date) : 'חסר תאריך. קביעת תאריך לשיחה'} <input type="date" required data-s="day" data-day="${m.id}" value="${m.date}" aria-label="תאריך ההודעות שמתחת"></label></td></tr>`;
+}
 /* הטבלה היא מקום העריכה. כל תא כותב ישירות להודעה */
 function drawGrid() {
   const c = cur(), nums = numbers(c), who = c.people.map(p => [p.id, p.name || 'ללא שם']);
-  $('#grid').innerHTML = `<table><thead><tr><th>מס'</th><th>שעה</th><th>דובר</th><th>תוכן ההודעה</th><th>סוג</th><th>בתגובה</th><th>אימוג'י</th><th>הערות</th><th><span class="sr">פעולות</span></th></tr></thead><tbody>${c.msgs.map((m, i) => {
+  $('#grid').innerHTML = `<table><thead><tr><th>מס'</th><th>שעה ותאריך</th><th>דובר</th><th>תוכן ההודעה</th><th>סוג</th><th>בתגובה</th><th>אימוג'י</th><th>הערות</th><th><span class="sr">פעולות</span></th></tr></thead><tbody>${c.msgs.map((m, i) => {
     const sys = m.type === 'system', pic = MEDIA.includes(m.type), F = (f, l, x = '') => `data-s="m" data-f="${f}" aria-label="${l}" ${x}`;
-    const day = i && m.date === c.msgs[i - 1].date ? '' : `<tr class="day"><td colspan="9"><label>${m.date ? 'תאריך' : 'קביעת תאריך'} <input type="date" data-s="day" data-day="${m.id}" value="${m.date}" aria-label="תאריך ההודעות שמתחת"></label></td></tr>`;
+    const day = dayRow(c, i), date = `<input type="date" required data-s="date" value="${m.date}" aria-label="תאריך ההודעה">`;
     const acts = '<td class="do"><button class="quiet" data-act="ins" title="שורה חדשה מתחת" aria-label="שורה חדשה מתחת">' + I.plus + '</button><button class="quiet" data-act="more" title="עוד פעולות" aria-label="עוד פעולות">' + I.more + '</button></td>';
     const plus = `<button class="quiet plus" data-act="emo" title="הוספת תגובת אימוג'י" aria-label="הוספת תגובת אימוג'י">${I.smile}</button>`;
-    if (sys) return `${day}<tr data-id="${m.id}" aria-current="${sel === m.id}"><td class="n"></td><td colspan="3" class="sysc"><textarea rows="1" dir="auto" placeholder="הצטרפות, שינוי שם וכד׳" ${F('text', 'הודעת מערכת')}>${esc(m.text)}</textarea></td><td><select class="ty" ${F('type', 'סוג')}>${opts(Object.entries(TYPES), m.type)}</select></td><td colspan="3"></td>${acts}</tr>`;
+    if (sys) return `${day}<tr data-id="${m.id}" aria-current="${sel === m.id}"><td class="n"></td><td class="tm">${date}</td><td colspan="2" class="sysc"><textarea rows="1" dir="auto" placeholder="הצטרפות, שינוי שם וכד׳" ${F('text', 'הודעת מערכת')}>${esc(m.text)}</textarea></td><td><select class="ty" ${F('type', 'סוג')}>${opts(Object.entries(TYPES), m.type)}</select></td><td colspan="3"></td>${acts}</tr>`;
     return `${day}<tr data-id="${m.id}" aria-current="${sel === m.id}"><td class="n">${nums[m.id] || ''}</td>
-      <td><input type="time" required value="${esc(m.time)}" ${F('time', 'שעה')}></td>
+      <td class="tm"><input type="time" required value="${esc(m.time)}" ${F('time', 'שעה')}>${date}</td>
       <td><div class="wh"><i style="background:${esc(person(c, m.from)?.color || '#999')}"></i><select class="spk" ${F('from', 'דובר')}>${opts(who, m.from)}</select></div></td>
       <td>${pic ? `<div class="med">${m.media ? `<button class="th" data-act="media" title="החלפת הקובץ" aria-label="החלפת הקובץ"><img src="${esc(m.media)}" alt="${esc(m.desc)}"></button>` : '<button class="up" data-act="media">העלאת קובץ</button>'}<textarea rows="1" dir="auto" placeholder="תיאור" ${F('desc', 'תיאור')}>${esc(m.desc)}</textarea></div>` : ''}
         ${m.type === 'file' ? `<input value="${esc(m.desc)}" dir="auto" placeholder="שם הקובץ" ${F('desc', 'שם הקובץ')}>` : ''}
@@ -236,11 +245,14 @@ function drawGrid() {
 const grow = t => { if (!CSS.supports('field-sizing', 'content')) { t.style.height = 0; t.style.height = t.scrollHeight + 'px'; } };
 /* בזמן הקלדה לא בונים את הטבלה מחדש, רק מעדכנים מספרים, צבעים ורשימות */
 function syncGrid() {
-  const c = cur(), nums = numbers(c);
+  const c = cur(), nums = numbers(c), at = new Map(c.msgs.map((m, i) => [m.id, i]));
   for (const tr of $('#grid').querySelectorAll('tr[data-id]')) {
-    const m = msg(tr.dataset.id), r = tr.querySelector('.rep'), dot = tr.querySelector('.wh i'); if (!m) continue;
+    const m = c.msgs[at.get(tr.dataset.id)], r = tr.querySelector('.rep'), dot = tr.querySelector('.wh i'); if (!m) continue;
     tr.setAttribute('aria-current', sel === m.id); tr.querySelector('.n').textContent = nums[m.id] || '';
     if (dot) dot.style.background = person(c, m.from)?.color;
+    const d = tr.querySelector('[data-s=date]'), old = tr.previousElementSibling?.matches('.day') ? tr.previousElementSibling : null, day = dayRow(c, at.get(m.id));
+    if (d !== document.activeElement && d.value !== m.date) d.value = m.date;
+    if ((old || day) && !old?.contains(document.activeElement)) { old?.remove(); if (day) tr.insertAdjacentHTML('beforebegin', day); }
     if (r) { r.classList.toggle('quiet', !m.reply); if (r !== document.activeElement) r.innerHTML = replyOpts(c, m, nums); }
   }
 }
@@ -251,7 +263,7 @@ function drawOut(grid = true) {
   $('#top').innerHTML = topHTML(c); ph.querySelector('.wall')?.remove(); ph.insertAdjacentHTML('afterbegin', wall(c));
   chat.innerHTML = chatHTML(c, true); chat.scrollTop = y; showSel();
   /* ההודעה הבאה ממשיכה מהשעה והתאריך של האחרונה, אלא אם שינו אותם ביד */
-  const l = c.msgs.findLast(m => m.type !== 'system'), k = c.id + (l ? l.time + l.date : ''); if (k !== clock) { clock = k; $('#time').value = l?.time || now(); $('#date').value = l?.date || ''; }
+  const l = c.msgs.findLast(m => m.type !== 'system'), k = c.id + (l ? l.time + l.date : ''); if (k !== clock) { clock = k; $('#time').value = l?.time || now(); $('#date').value = l ? l.date : today(); }
   drawFoot(); if (grid) drawGrid(); else syncGrid();
   drawPreview();
 }
@@ -267,7 +279,7 @@ function drawFoot() {
 function send(file) {
   const t = $('#text'), a = cur().msgs, text = t.value.trim(); if (!text && !file) return t.focus();
   let m = a.at(-1); if (!m || !blank(m) || m.media || m.rx.length || m.note) a.push(m = mkMsg({}));
-  Object.assign(m, { from: speaker, time: $('#time').value || now(), date: realDate($('#date').value) ? $('#date').value : '', text, reply: replyTo || '' });
+  Object.assign(m, { from: speaker, time: $('#time').value || now(), date: realDate($('#date').value) ? $('#date').value : a.findLast(x => x !== m && x.date)?.date || today(), text, reply: replyTo || '' });
   t.value = ''; replyTo = null; sel = m.id; if (file) attachTo(m, file, true); else changed(); t.focus({ preventScroll: true });
 }
 function drawPreview() { if ($('#out').open) $('#preview').innerHTML = scope().map(tableHTML).join('<br><br>'); }
@@ -349,7 +361,7 @@ function drawEdit() {
   const c = cur(), m = msg(sel), sys = m.type === 'system', F = f => `data-s="m" data-f="${f}"`, bare = sys || m.type === 'deleted';
   $('#edit').innerHTML = `<div class="two">${sys ? '' : `<label class="f">שולח<select ${F('from')}>${opts(c.people.map(p => [p.id, p.name || 'ללא שם']), m.from)}</select></label>`}<label class="f">סוג<select ${F('type')}>${opts(Object.entries(TYPES), m.type)}</select></label></div>
     ${m.type === 'deleted' ? '' : `<label class="f">${m.type === 'voice' ? 'תמלול ההקלטה (מופיע בטבלה)' : MEDIA.includes(m.type) || m.type === 'file' ? 'כיתוב' : 'טקסט'}<textarea rows="1" dir="auto" ${F('text')}>${esc(m.text)}</textarea></label>`}
-    <div class="two">${sys ? '' : `<label class="f">שעה<input type="time" required value="${esc(m.time)}" ${F('time')}></label>`}<label class="f">תאריך<input type="date" data-s="date" value="${m.date}"></label></div>
+    <div class="two">${sys ? '' : `<label class="f">שעה<input type="time" required value="${esc(m.time)}" ${F('time')}></label>`}<label class="f">תאריך<input type="date" required data-s="date" value="${m.date}"></label></div>
     <p class="hint" id="dayNote" hidden></p>
     <div class="acts">${bare ? '' : `<button class="icon" data-act="media" title="${m.media ? 'החלפת הקובץ' : 'צירוף קובץ'}" aria-label="${m.media ? 'החלפת הקובץ' : 'צירוף קובץ'}">${I.clip}</button><button class="icon" data-act="emo" title="תגובת אימוג'י" aria-label="הוספת תגובת אימוג'י">${I.smile}</button><button class="icon" data-act="answer" title="תגובה להודעה" aria-label="תגובה להודעה">${I.reply}</button>`}<button class="icon" data-act="more" title="עוד פעולות" aria-label="עוד פעולות">${I.more}</button><span class="grow"></span><button data-act="endEdit" class="main">סיום</button></div>`;
 }
@@ -368,21 +380,23 @@ const realDate = v => /^\d{4}-\d\d-\d\d$/.test(v) && v >= '2009'; // תוך כד
 let dayBase = null;
 /* תמיד מחשבים מהמצב שהיה כשנכנסו לשדה, כדי שערכי ביניים בהקלדה לא יזיזו הודעות אחרות */
 function setDate(el) {
-  const v = el.value; if (v && !realDate(v)) return false;
+  const v = el.value; if (!realDate(v)) return false; // לכל הודעה יש תאריך, לכן אי אפשר לרוקן את השדה
   const a = cur().msgs; if (dayBase) for (const m of a) if (dayBase.has(m.id)) m.date = dayBase.get(m.id);
-  let i = a.findIndex(m => m.id === (el.dataset.day || sel)), n = 0; const old = a[i].date; if (old === v) return true;
+  let i = a.findIndex(m => m.id === (el.dataset.day || rowOf(el) || sel)), n = 0; const old = a[i].date; if (old === v) return '';
   /* הודעה אחת שזזה קדימה מושכת את ההמשך של אותו יום, ואחורה את מה שלפניה: כך הסדר נשאר כרונולוגי */
-  const d = !el.dataset.day && v && old && v < old ? -1 : 1;
+  const d = !el.dataset.day && v < old ? -1 : 1;
+  if (!old) i = a.findIndex(m => !m.date); // שיחה ישנה בלי תאריכים: קביעה אחת ממלאת את כולה
   for (; a[i]?.date === old; i += d) { a[i].date = v; n++; }
-  const note = $('#dayNote'); if (note && !el.dataset.day) { note.hidden = n < 2; note.textContent = `התאריך עודכן גם ב${n === 2 ? 'הודעה' : `-${n - 1} ההודעות`} ש${d > 0 ? 'אחריה' : 'לפניה'} באותו יום.`; }
-  return true;
+  const note = $('#dayNote'), said = `התאריך עודכן גם ב${n === 2 ? 'הודעה' : `-${n - 1} ההודעות`} ש${d > 0 ? 'אחריה' : 'לפניה'} באותו יום.`;
+  if (note) { note.hidden = n < 2; note.textContent = said; }
+  return n > 1 ? said : '';
 }
 
 /* ---------- שורות, תפריטים ותגובות ---------- */
 function newRow(after) {
   const c = cur(), a = c.msgs, i = after ? a.findIndex(m => m.id === after) : a.length - 1, prev = a.slice(0, i + 1).findLast(m => m.type !== 'system');
   const from = !prev ? c.me : c.group ? prev.from : (c.people.find(p => p.id !== prev.from) || c.people[0]).id; // בשיחה פרטית התור עובר לצד השני
-  const m = mkMsg({ from, time: prev?.time || now(), date: a[i]?.date || '' }); a.splice(i + 1, 0, m); sel = m.id; changed(); focusRow(m.id);
+  const m = mkMsg({ from, time: prev?.time || now(), date: a[i] ? a[i].date : today() }); a.splice(i + 1, 0, m); sel = m.id; changed(); focusRow(m.id);
 }
 let emoAt = null;
 function pop(btn, html) {
@@ -579,7 +593,7 @@ const TOUR = [
   { title: 'פרטים על השיחה', at: () => [...document.querySelectorAll('#details > :nth-child(-n+4)')], side: true, body: () => `<div class="lead">${mini('head')}<p>מי דיבר, מתי ובאיזה הקשר. הפרטים האלה מופיעים מעל הטבלה.</p></div>`,
     pins: [[() => $('#details [data-f=title]').closest('.r'), 'כותרת, מסגרת ותאריך'], [() => $('#details [data-f=context]').closest('.r'), 'הקשר ורקע: למה דיברו ומה חשוב לדעת'], [() => $('#details .part'), 'משתתפים: שם, גיל וקשר לדוברים']] },
   { title: 'פרטים של השיחה', at: () => [$('#grid')], body: () => `<div class="lead">${mini('body')}<p>מה נכתב בפועל. כל הודעה היא שורה, ואת כל התאים עורכים במקום.</p></div>`,
-    pins: [[() => $('#grid th:nth-child(2)'), 'שעה. התאריך נמצא בשורה שמעל ההודעות'], [() => $('#grid th:nth-child(3)'), 'מי כתב'], [() => $('#grid th:nth-child(4)'), 'תוכן ההודעה. האטב שבשורה מצרף תמונה, גיף או מדבקה'], [() => $('#grid th:nth-child(6)'), 'לאיזו הודעה הגיבו, ולידה תגובות האימוג\'י']],
+    pins: [[() => $('#grid th:nth-child(2)'), 'שעה ותאריך. כשמתחלף יום נוספת הודעת מערכת עם התאריך החדש'], [() => $('#grid th:nth-child(3)'), 'מי כתב'], [() => $('#grid th:nth-child(4)'), 'תוכן ההודעה. האטב שבשורה מצרף תמונה, גיף או מדבקה'], [() => $('#grid th:nth-child(6)'), 'לאיזו הודעה הגיבו, ולידה תגובות האימוג\'י']],
     tip: 'השיחה כבר קיימת בוואטסאפ? "ייבוא מוואטסאפ" בסרגל הצד ממלא את הטבלה מקובץ.' },
   { title: 'אותה שיחה, גם מהטלפון', at: () => [$('#phone'), $('.who')], end: true, body: () => '<p>הטבלה והטלפון מתעדכנים יחד. אפשר לעבוד באיזה מהם שנוח.</p>',
     pins: [[() => { const c = $('#chat').getBoundingClientRect(); return [...document.querySelectorAll('#chat .m .b')].find(b => { const r = b.getBoundingClientRect(); const k = $('#tourCard'), y = parseFloat(k.style.top) + k.offsetHeight, x = parseFloat(k.style.left); return r.top >= c.top + 12 && r.bottom <= c.bottom && (r.top > y + 12 || x > r.right || x + k.offsetWidth < r.left); }) || $('#chat'); }, 'לחיצה על הודעה פותחת עריכה: טקסט, שולח, סוג, שעה ותאריך'], [() => $('.foot'), 'כאן כותבים הודעה חדשה'], [() => $('#chips'), 'כאן בוחרים מי שולח אותה']] },
@@ -663,7 +677,9 @@ document.addEventListener('focusin', e => {
   if (e.target.type === 'date') dayBase = new Map(cur().msgs.map(m => [m.id, m.date]));
   const id = rowOf(e.target); if (id) endEdit(); if (id && id !== sel) { sel = id; drawOut(false); }
 });
-document.addEventListener('focusout', e => { if (e.target.dataset?.s === 'day' && !e.relatedTarget?.closest('#grid')) drawGrid(); });
+document.addEventListener('focusout', e => {
+  const t = e.target, { s, day } = t.dataset || {}, m = (s === 'day' || s === 'date') && msg(day || rowOf(t) || sel); if (m) t.value = m.date; // תאריך שנמחק או לא הושלם חוזר לקודם
+  if (e.target.dataset?.s === 'day' && !e.relatedTarget?.closest('#grid')) drawGrid(); });
 document.addEventListener('input', e => {
   const el = e.target, { s, f } = el.dataset; if (el.id === 'text') { grow(el); return drawFoot(); } if (el.id === 'scope') return drawPreview(); if (el.closest('#imp')) return impCount(); if (!s) return;
   const c = cur(), inGrid = rowOf(el), id = inGrid || sel; let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -674,12 +690,13 @@ document.addEventListener('input', e => {
     if (f === 'look') { drawFmt(); $('#fmt [data-f=look]').focus(); }
     drawPreview(); return save('', true);
   }
-  if ((s === 'day' || s === 'date') && !setDate(el)) return;
+  const moved = s === 'day' || s === 'date' ? setDate(el) : ''; if (moved === false) return;
   if (s === 'c') c[f] = f === 'group' || f === 'dark' ? !!v : v;
   if (s === 'p') person(c, el.dataset.p)[f] = v;
   if (s === 'm') msg(id)[f] = v;
   if (s === 'rx') msg(id).rx[+el.dataset.i][f] = v;
   save([s, f, id, el.dataset.p, el.dataset.day].join());
+  if (s === 'date' && inGrid) { if (moved) toast(moved, true); else $('#toast').hidePopover(); } // אחרי השמירה, שסוגרת הודעות קודמות
   if (el.closest('#edit')) {
     drawOut(); if (f === 'type') { drawEdit(); $('#edit [data-f=type]').focus(); } else if (el.matches('textarea')) grow(el);
   } else if (inGrid || s === 'day') {

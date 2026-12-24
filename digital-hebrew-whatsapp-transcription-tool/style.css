@@ -100,7 +100,7 @@ input[type=checkbox]:disabled{opacity:.5}
 #grid table{border-collapse:separate;border-spacing:0;inline-size:100%;min-inline-size:640px;table-layout:fixed}
 #grid th{position:sticky;inset-block-start:0;z-index:2;background:var(--card);color:var(--mute);font-size:12px;font-weight:600;text-align:start;padding:9px 7px;border-block-end:.5px solid var(--line)}
 #grid th:first-child{border-start-start-radius:12px}#grid th:last-child{border-start-end-radius:12px}
-#grid th:nth-child(1){inline-size:36px}#grid th:nth-child(2){inline-size:62px}#grid th:nth-child(3){inline-size:88px}#grid th:nth-child(5){inline-size:84px}#grid th:nth-child(6){inline-size:52px}#grid th:nth-child(7){inline-size:88px}#grid th:nth-child(8){inline-size:88px}#grid th:nth-child(9){inline-size:54px}
+#grid th:nth-child(1){inline-size:36px}#grid th:nth-child(2){inline-size:78px}#grid th:nth-child(3){inline-size:88px}#grid th:nth-child(5){inline-size:84px}#grid th:nth-child(6){inline-size:52px}#grid th:nth-child(7){inline-size:88px}#grid th:nth-child(8){inline-size:88px}#grid th:nth-child(9){inline-size:54px}
 #grid td{border-block-end:.5px solid var(--line);padding:4px 2px;vertical-align:top}
 #grid tbody tr:last-child td{border:0}
 #grid .n{text-align:center;padding-block-start:9px;color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -111,6 +111,10 @@ input[type=checkbox]:disabled{opacity:.5}
 #grid textarea{resize:none;field-sizing:content;overflow:hidden;min-block-size:30px}
 #grid input[type=time]{font-variant-numeric:tabular-nums;padding-inline:2px;text-align:center}
 #grid input::-webkit-calendar-picker-indicator{display:none}
+#grid .tm input[type=date]{font-size:11.5px;line-height:15px;padding:0 0 4px;color:var(--mute);font-variant-numeric:tabular-nums}
+#grid .tm input::-webkit-date-and-time-value{text-align:center}
+#grid .tm input::-webkit-datetime-edit{padding:0;text-align:center}
+#grid .tm:not(:has([type=time])) input{padding-block:8px}
 #grid .wh{display:flex;align-items:center}
 #grid .wh i,.seg i{inline-size:8px;block-size:8px;border-radius:50%;flex:none;margin-inline-start:4px}
 #grid .spk{font-weight:600}
