@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>תמלול שיחות וואטסאפ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button class="icon" id="side" data-act="side" aria-controls="panel" aria-label="שיחות ופרטים" title="שיחות ופרטים"></button>
+    <div class="ttl"><h1 id="title"></h1><p id="sub"></p></div>
+    <button id="todo" data-act="todo" hidden></button>
+    <button class="icon" id="undo" data-act="undo" aria-label="ביטול הפעולה האחרונה" title="ביטול (⌘Z)"></button>
+    <button class="icon" id="redo" data-act="redo" aria-label="ביצוע חוזר" title="ביצוע חוזר (⇧⌘Z)"></button>
+    <button class="icon" id="help" data-act="help" aria-label="מדריך קצר" title="מדריך קצר"></button>
+    <button class="main" data-act="out">ייצוא</button>
+  </header>
+
+  <aside id="panel" aria-label="שיחות ופרטים">
+    <div class="ph2"><h2>שיחות</h2><button class="link" data-act="imp">ייבוא מוואטסאפ</button><button class="link" data-act="newConv">חדשה</button></div>
+    <nav id="convs" aria-label="שיחות"></nav>
+    <div id="details"></div>
+    <div class="ph2 end"><button class="link" data-act="backup" title="קובץ עם כל השיחות והתמונות">שמירת גיבוי</button><button class="link" data-act="restore">טעינת גיבוי</button><button class="link bad" data-act="delConv">מחיקת השיחה</button></div>
+  </aside>
+  <div id="scrim" data-act="side"></div>
+
+  <main class="paper" aria-label="טבלת התמלול">
+    <div id="grid"></div>
+    <div class="add"><button data-act="addRow">הוספת שורה</button><p class="hint">Enter פותח שורה חדשה. אפשר להדביק כאן כמה הודעות שהועתקו מוואטסאפ, או לגרור קובץ לשורה.</p></div>
+  </main>
+
+  <section class="stage" aria-label="תצוגת טלפון">
+    <div class="phone" id="phone"><div id="top"></div><div class="chat" id="chat"></div><div id="replybar" hidden></div>
+      <div class="foot"><div class="pill">
+        <button class="ico" data-act="emoText" aria-label="אימוג'י"></button>
+        <textarea id="text" rows="1" dir="auto" aria-label="הודעה חדשה"></textarea>
+        <button class="ico" data-act="sendFile" aria-label="שליחת קובץ" title="תמונה, גיף, מדבקה, סרטון, הקלטה או קובץ"></button>
+      </div><button class="mic" id="send" data-act="send" aria-label="שליחה"></button></div>
+    </div>
+    <div class="who"><span id="chips" class="seg" role="group" aria-label="מי שולח"></span>
+      <span class="when"><input type="time" id="time" required aria-label="שעת ההודעה הבאה"><input type="date" id="date" aria-label="תאריך ההודעה הבאה"></span></div>
+  </section>
+</div>
+
+<dialog id="out" aria-labelledby="outT"><div class="dlg">
+  <header><h2 id="outT">ייצוא</h2><select id="scope" aria-label="מה לייצא"><option value="one">השיחה הזו</option><option value="all">כל השיחות</option></select><span class="grow"></span><button class="icon" data-act="closeOut" aria-label="סגירה"></button></header>
+  <div class="cols"><div id="fmt"></div><div class="desk"><div class="sheet" id="preview"></div></div></div>
+  <footer><button data-act="pngAll">תמונה של השיחה</button><button data-act="pngView">תמונה של המסך</button><span class="grow"></span><button data-act="copy">העתקה ל-Word</button><button data-act="xlsx">Excel</button><button data-act="pdf" class="main" autofocus>PDF</button></footer>
+</div></dialog>
+<dialog id="imp" aria-labelledby="impT"><div class="dlg small" id="impBody"></div></dialog>
+<dialog id="tour" aria-labelledby="tourT"><div id="spot"></div><div id="pins" aria-hidden="true"></div>
+  <div id="tourCard"><div id="tourBody" aria-live="polite"></div>
+    <footer><span class="hint" id="tourN"></span><span class="grow"></span><button class="link" id="tourSkip" data-act="tourEnd">דילוג</button><button id="tourBack" data-act="tourBack">הקודם</button><button class="main" id="tourNext" data-act="tourNext">הבא</button></footer></div>
+</dialog>
+
+<div id="print"></div>
+<div id="shot" aria-hidden="true"></div>
+<div id="edit" class="pop" role="dialog" aria-label="עריכת הודעה" hidden></div>
+<div id="menu" class="pop" hidden></div>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<input type="file" id="file" hidden>
+<script src="lib/exceljs.min.js"></script>
+<script src="lib/html-to-image.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
