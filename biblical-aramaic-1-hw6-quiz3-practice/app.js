@@ -24,8 +24,9 @@
   const ZOOM_STEP = 0.1;
 
   let state = loadState();
+  const DOCS = window.WORKSHEET_DATA;
   const urlDoc = new URLSearchParams(window.location.search).get("doc");
-  let currentDoc = (urlDoc === "hw6" || urlDoc === "quiz3") ? urlDoc : (state.activeDoc || "hw6");
+  let currentDoc = [urlDoc, state.activeDoc, "hw6"].find((id) => id && Object.hasOwn(DOCS, id));
   let currentZoom = clampZoom(state.zoom || 1);
   let isRevealed = false;
   let lastFocusedInput = null;
@@ -36,12 +37,12 @@
   const btnReveal = document.getElementById("btn-reveal");
   const btnCheck = document.getElementById("btn-check");
   const btnClear = document.getElementById("btn-clear");
-  const btnExportTop = document.getElementById("btn-export-top");
-  const btnExportBottom = document.getElementById("btn-export-bottom");
+  const btnExport = document.getElementById("btn-export");
+  const btnExportChecked = document.getElementById("btn-export-checked");
   const btnZoomOut = document.getElementById("btn-zoom-out");
   const btnZoomIn = document.getElementById("btn-zoom-in");
   const btnZoomReset = document.getElementById("btn-zoom-reset");
-  const tabButtons = document.querySelectorAll(".doc-tab");
+  const docSelect = document.getElementById("doc-select");
 
   function clampZoom(z) {
     return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Number(z) || 1));
@@ -87,6 +88,11 @@
     state.values[id] = val;
     saveState();
   }
+
+  // לשונית אחרת של האתר שמרה תשובות: מתעדכנים, כדי שהשמירה הבאה מכאן לא תדרוס אותן
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY) state = loadState();
+  });
 
   /* ---------- Niqqud Dock ---------- */
 
@@ -140,43 +146,72 @@
 
   /* ---------- Render Helpers ---------- */
 
-  function createFieldInput(id, options = {}) {
+  function trackField(el, id) {
+    el.id = id;
+    el.dataset.fieldId = id;
+    el.spellcheck = false;
+    el.dir = "auto";
+    el.value = getValue(id);
+    el.addEventListener("focus", () => {
+      lastFocusedInput = el;
+    });
+    el.addEventListener("input", () => {
+      setValue(id, el.value);
+      clearFieldCheckState(el);
+      if (el.tagName === "TEXTAREA") autoResizeTextarea(el);
+    });
+  }
+
+  function createBadge(id, sans) {
+    const badge = document.createElement("span");
+    badge.className = "reveal-badge" + (sans ? " is-sans" : "");
+    badge.dataset.revealFor = id;
+    badge.hidden = true;
+    return badge;
+  }
+
+  // בהדפסה השדה מוחלף בטקסט רגיל, כדי שתשובה ארוכה תישבר לשורות ולא תיחתך
+  function createMirror(className) {
+    const mirror = document.createElement("span");
+    mirror.className = `print-mirror ${className}`;
+    mirror.dir = "auto";
+    return mirror;
+  }
+
+  function createFieldInput(id, { className = "cell-input", ariaLabel, sansReveal } = {}) {
     const wrap = document.createElement("div");
     wrap.className = "field-wrap";
-
     const input = document.createElement("input");
     input.type = "text";
-    input.className = options.className || "cell-input";
-    input.id = id;
-    input.dataset.fieldId = id;
+    input.className = className;
     input.autocomplete = "off";
-    input.spellcheck = false;
-    input.dir = "auto";
-    input.value = getValue(id);
+    if (ariaLabel) input.setAttribute("aria-label", ariaLabel);
+    trackField(input, id);
+    wrap.append(input, createMirror(className), createBadge(id, sansReveal));
+    return wrap;
+  }
 
-    if (options.ariaLabel) {
-      input.setAttribute("aria-label", options.ariaLabel);
-    }
-
-    input.addEventListener("focus", () => {
-      lastFocusedInput = input;
-    });
-
-    input.addEventListener("input", () => {
-      setValue(id, input.value);
-      clearFieldCheckState(input);
-    });
-
-    wrap.appendChild(input);
-
-    if (options.includeRevealBadge !== false) {
-      const badge = document.createElement("span");
-      badge.className = "reveal-badge" + (options.sansReveal ? " is-sans" : "");
-      badge.dataset.revealFor = id;
-      badge.hidden = true;
-      wrap.appendChild(badge);
-    }
-
+  // תיבת טקסט על שורות, כמו בדף המקורי
+  function createLinesField(id, { ariaLabel, rows = 2 }) {
+    const wrap = document.createElement("div");
+    wrap.className = "translation-lines field-wrap";
+    const textarea = document.createElement("textarea");
+    textarea.className = "translation-textarea";
+    textarea.rows = rows;
+    textarea.style.minHeight = `${rows * 29}px`;
+    textarea.setAttribute("aria-label", ariaLabel);
+    trackField(textarea, id);
+    const mirror = createMirror("translation-print-mirror");
+    mirror.style.minHeight = `${rows * 29}px`;
+    // קו נפרד לכל שורה: repeating-gradient דק נעלם או נמרח בייצוא ל־PDF. ponytail: עד 40 שורות
+    const lines = Array.from({ length: 40 }, (_, i) => `0 ${28 + 29 * i}px`);
+    mirror.style.backgroundImage = lines.map(() => "linear-gradient(#000, #000)").join(", ");
+    mirror.style.backgroundPosition = lines.join(", ");
+    const feedback = document.createElement("div");
+    feedback.className = "verse-feedback";
+    feedback.dataset.feedbackFor = id;
+    feedback.hidden = true;
+    wrap.append(textarea, mirror, createBadge(id, true), feedback);
     return wrap;
   }
 
@@ -224,6 +259,12 @@
 
       cols.forEach((col) => {
         const td = document.createElement("td");
+        if (col.suffix === "binyan" && v.givenBinyan) {
+          td.className = "given-cell";
+          td.textContent = v.givenBinyan;
+          tr.appendChild(td);
+          return;
+        }
         td.appendChild(
           createFieldInput(`${v.id}_${col.suffix}`, {
             ariaLabel: col.label,
@@ -270,37 +311,18 @@
         labelTd.textContent = row.label;
         tr.appendChild(labelTd);
 
-        // נפרד
-        const nifradTd = document.createElement("td");
-        if (row.prefillNifrad) {
-          nifradTd.className = "prefilled-cell";
-          nifradTd.textContent = row.prefillNifrad;
-        } else {
-          nifradTd.appendChild(
-            createFieldInput(`${row.idPrefix}_nifrad`, {
-              ariaLabel: `${group.noun} ${row.label} נפרד`
-            })
-          );
-        }
-        tr.appendChild(nifradTd);
-
-        // נסמך
-        const nismachTd = document.createElement("td");
-        nismachTd.appendChild(
-          createFieldInput(`${row.idPrefix}_nismach`, {
-            ariaLabel: `${group.noun} ${row.label} נסמך`
-          })
-        );
-        tr.appendChild(nismachTd);
-
-        // מיודע
-        const meyudaTd = document.createElement("td");
-        meyudaTd.appendChild(
-          createFieldInput(`${row.idPrefix}_meyuda`, {
-            ariaLabel: `${group.noun} ${row.label} מיודע`
-          })
-        );
-        tr.appendChild(meyudaTd);
+        [["nifrad", "נפרד"], ["nismach", "נסמך"], ["meyuda", "מיודע"]].forEach(([cell, cellLabel]) => {
+          const td = document.createElement("td");
+          if (row.blank?.[cell]) {
+            td.className = "blank-cell";
+          } else if (row.prefill?.[cell]) {
+            td.className = "prefilled-cell";
+            td.textContent = row.prefill[cell];
+          } else {
+            td.appendChild(createFieldInput(`${row.idPrefix}_${cell}`, { ariaLabel: `${group.noun} ${row.label} ${cellLabel}` }));
+          }
+          tr.appendChild(td);
+        });
 
         tbody.appendChild(tr);
       });
@@ -318,155 +340,158 @@
     verse.innerHTML = `<span class="verse-num">${block.num}</span> ${block.verseHtml}`;
     section.appendChild(verse);
 
-    const transWrap = document.createElement("div");
-    transWrap.className = "translation-lines field-wrap";
-
-    const textarea = document.createElement("textarea");
-    textarea.className = "translation-textarea";
-    textarea.id = block.translationId;
-    textarea.dataset.fieldId = block.translationId;
-    textarea.rows = 2;
-    textarea.dir = "auto";
-    textarea.spellcheck = false;
-    textarea.setAttribute("aria-label", `תרגום פסוק ${block.num}`);
-    textarea.value = getValue(block.translationId);
-
-    const mirror = document.createElement("div");
-    mirror.className = "translation-print-mirror";
-    mirror.textContent = textarea.value;
-
-    textarea.addEventListener("focus", () => {
-      lastFocusedInput = textarea;
-    });
-
-    textarea.addEventListener("input", () => {
-      setValue(block.translationId, textarea.value);
-      mirror.textContent = textarea.value;
-      clearFieldCheckState(textarea);
-      autoResizeTextarea(textarea);
-    });
-
-    transWrap.appendChild(textarea);
-    transWrap.appendChild(mirror);
-
-    const rule1 = document.createElement("span");
-    rule1.className = "trans-rule trans-rule-1";
-    rule1.setAttribute("aria-hidden", "true");
-    const rule2 = document.createElement("span");
-    rule2.className = "trans-rule trans-rule-2";
-    rule2.setAttribute("aria-hidden", "true");
-    transWrap.appendChild(rule1);
-    transWrap.appendChild(rule2);
-
-    const transBadge = document.createElement("span");
-    transBadge.className = "reveal-badge is-sans";
-    transBadge.dataset.revealFor = block.translationId;
-    transBadge.hidden = true;
-    transWrap.appendChild(transBadge);
-
-    const feedback = document.createElement("div");
-    feedback.className = "verse-feedback";
-    feedback.dataset.feedbackFor = block.translationId;
-    feedback.hidden = true;
-    transWrap.appendChild(feedback);
-
-    section.appendChild(transWrap);
-    section.appendChild(renderVerbTable(block.verbs));
-    if (block.nounGroups && block.nounGroups.length > 0) {
-      section.appendChild(renderNounTable(block.nounGroups));
+    if (block.niqqud) {
+      const row = document.createElement("div");
+      row.className = "niqqud-row";
+      block.niqqud.forEach(({ word, id }) => {
+        const label = document.createElement("span");
+        label.className = "niqqud-word";
+        label.textContent = `${word}:`;
+        row.append(label, createFieldInput(id, { className: "cell-input niqqud-input", ariaLabel: `ניקוד המילה ${word}` }));
+      });
+      section.appendChild(row);
     }
 
+    section.appendChild(createLinesField(block.translationId, { ariaLabel: `תרגום פסוק ${block.num}`, rows: block.lines }));
+    if (block.verbs) section.appendChild(renderVerbTable(block.verbs));
+    if (block.nounGroups?.length) section.appendChild(renderNounTable(block.nounGroups));
     return section;
   }
 
   function autoResizeTextarea(ta) {
     ta.style.height = "auto";
-    ta.style.height = Math.max(58, ta.scrollHeight) + "px";
+    ta.style.height = ta.scrollHeight + "px";
   }
 
-  function renderHW6() {
-    const doc = window.WORKSHEET_DATA.hw6;
-    containerEl.innerHTML = "";
+  function renderConjTable(block) {
+    const table = document.createElement("table");
+    table.className = "hw-table noun-table conj-table";
+    table.innerHTML = `<colgroup><col class="col-person"><col></colgroup><tbody><tr><th class="noun-head-black">${block.label}</th><th class="conj-root">${block.root}</th></tr></tbody>`;
+    block.rows.forEach(({ person, id }) => {
+      const tr = table.tBodies[0].insertRow();
+      const labelTd = tr.insertCell();
+      labelTd.className = "row-label";
+      labelTd.textContent = person;
+      tr.insertCell().appendChild(createFieldInput(id, { ariaLabel: `${block.root} ${person}` }));
+    });
+    return table;
+  }
 
-    doc.pages.forEach((pageData) => {
+  function renderWordList(items, compact) {
+    const listEl = document.createElement("div");
+    listEl.className = "quiz-list" + (compact ? " is-compact" : "");
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "quiz-item";
+      row.innerHTML = `<span class="quiz-prompt">${item.num} ${item.prompt}</span><span class="quiz-eq">=</span>`;
+      if (item.given) {
+        const given = document.createElement("span");
+        given.className = "quiz-given";
+        given.textContent = item.given;
+        row.appendChild(given);
+      } else {
+        const wrap = createFieldInput(item.id, { className: "quiz-input", ariaLabel: `${item.num} ${item.prompt}` });
+        row.append(wrap, wrap.querySelector(".reveal-badge"));
+      }
+      listEl.appendChild(row);
+    });
+    return listEl;
+  }
+
+  function renderOpenQuestion(block) {
+    const section = document.createElement("section");
+    section.className = "question-block";
+    const prompt = document.createElement("p");
+    prompt.className = "doc-instruction";
+    prompt.innerHTML = `<b>${block.num}</b> ${block.prompt}`;
+    section.append(prompt, createLinesField(block.id, { ariaLabel: `תשובה לשאלה ${block.num}`, rows: block.lines }));
+    return section;
+  }
+
+  function renderOpenTable(block) {
+    const table = document.createElement("table");
+    table.className = "hw-table open-table";
+    const headRow = table.createTHead().insertRow();
+    block.head.forEach((text) => {
+      const th = document.createElement("th");
+      th.textContent = text;
+      headRow.appendChild(th);
+    });
+    const tbody = table.createTBody();
+    block.rows.forEach((ids, i) => {
+      const tr = tbody.insertRow();
+      ids.forEach((id, j) => tr.insertCell().appendChild(createLinesField(id, { ariaLabel: `${block.head[j]}, שורה ${i + 1}` })));
+    });
+    return table;
+  }
+
+  const RENDERERS = {
+    question: renderQuestionBlock,
+    nounContinuation: (b) => renderNounTable(b.nounGroups),
+    nouns: (b) => renderNounTable(b.nounGroups),
+    words: (b) => renderWordList(b.items, true),
+    conj: renderConjTable,
+    verbs: (b) => renderVerbTable(b.verbs),
+    open: renderOpenQuestion,
+    openTable: renderOpenTable,
+    heading: (b) => {
+      const p = document.createElement("p");
+      p.className = "doc-instruction part-heading";
+      p.innerHTML = b.html;
+      return p;
+    }
+  };
+
+  function element(tag, className, html) {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.innerHTML = html;
+    return el;
+  }
+
+  function renderSourceNote(doc) {
+    return element("p", "source-note no-print", `<b>שיעור ${doc.lesson} · ${doc.short}.</b> ${doc.source}`);
+  }
+
+  function renderWorksheet(doc) {
+    doc.pages.forEach((pageData, i) => {
       const pageEl = document.createElement("article");
       pageEl.className = "sheet-page";
-
       const bodyEl = document.createElement("div");
       bodyEl.className = "page-body";
 
-      if (pageData.hasHeader) {
-        const header = document.createElement("header");
-        header.className = "doc-header";
-        header.innerHTML = `
-          <p class="doc-title-main">ארמית מקראית (תשפ"ז)</p>
-          <p class="doc-subtitle">החוג ללשון העברית, אונ' בר-אילן</p>
-          <p class="doc-subtitle">ד"ר אוהד אבודרהם</p>
-          <p class="doc-subtitle">22.12.2026</p>
-          <p class="doc-assignment-title">נטיית הפועל: תרגול בית ו</p>
-        `;
-        bodyEl.appendChild(header);
-
-        const instr = document.createElement("p");
-        instr.className = "doc-instruction";
-        instr.textContent = "תרגמו לעברית והשלימו את המשבצות החסרות בטבלאות המצורפות:";
-        bodyEl.appendChild(instr);
+      if (i === 0) {
+        bodyEl.append(
+          renderSourceNote(doc),
+          element("header", "doc-header", `
+            <p class="doc-title-main">ארמית מקראית (תשפ"ז)</p>
+            <p class="doc-subtitle">החוג ללשון העברית, אונ' בר-אילן</p>
+            <p class="doc-subtitle">ד"ר אוהד אבודרהם</p>
+            <p class="doc-subtitle">${doc.date}</p>
+            <p class="doc-assignment-title">${doc.title}</p>`),
+          element("p", "doc-instruction", doc.instruction)
+        );
       }
 
-      pageData.blocks.forEach((block) => {
-        if (block.type === "nounContinuation") {
-          bodyEl.appendChild(renderNounTable(block.nounGroups));
-        } else if (block.type === "question") {
-          bodyEl.appendChild(renderQuestionBlock(block));
-        }
-      });
-
-      if (pageData.hasClosingWish) {
-        const wish = document.createElement("p");
-        wish.className = "closing-wish";
-        wish.textContent = "בהצלחה!";
-        bodyEl.appendChild(wish);
-      }
-
-      pageEl.appendChild(bodyEl);
+      pageData.blocks.forEach((block) => bodyEl.appendChild(RENDERERS[block.type](block)));
+      if (pageData.closingWish) bodyEl.appendChild(element("p", "closing-wish", "בהצלחה!"));
 
       const footerEl = document.createElement("footer");
       footerEl.className = "page-footer";
-
-      if (pageData.footnote) {
-        const sep = document.createElement("div");
-        sep.className = "footnote-sep";
-        footerEl.appendChild(sep);
-
-        const fn = document.createElement("p");
-        fn.className = "footnote-text";
-        fn.innerHTML = `<sup>${pageData.footnote.num}</sup> ${pageData.footnote.html}`;
-        footerEl.appendChild(fn);
+      if (pageData.footnotes) {
+        footerEl.appendChild(element("div", "footnote-sep", ""));
+        pageData.footnotes.forEach(([num, html]) => footerEl.appendChild(element("p", "footnote-text", `<sup>${num}</sup> ${html}`)));
       }
+      footerEl.appendChild(element("div", "page-number", String(i + 1)));
 
-      const pgNum = document.createElement("div");
-      pgNum.className = "page-number";
-      pgNum.textContent = String(pageData.pageNumber);
-      footerEl.appendChild(pgNum);
-
-      pageEl.appendChild(footerEl);
+      pageEl.append(bodyEl, footerEl);
       containerEl.appendChild(pageEl);
     });
-
-    containerEl.querySelectorAll(".translation-textarea").forEach(autoResizeTextarea);
   }
 
-  function renderQuiz3() {
-    const doc = window.WORKSHEET_DATA.quiz3;
-    containerEl.innerHTML = "";
-
-    const pageEl = document.createElement("article");
-    pageEl.className = "sheet-page quiz-page";
-
-    const bodyEl = document.createElement("div");
-    bodyEl.className = "page-body";
-
-    bodyEl.innerHTML = `
+  function renderQuiz(doc) {
+    const pageEl = element("article", "sheet-page quiz-page", "");
+    const bodyEl = element("div", "page-body", `
       <header class="quiz-header">
         <p class="quiz-course">ארמית מקראית (תשפ"ז)</p>
         <p class="quiz-title">בוחן ג (<span class="red-word">דוגמה</span>)</p>
@@ -474,86 +499,21 @@
       <div class="quiz-name-row">
         <span>שם פרטי ושם משפחה:</span>
         <span class="quiz-name-field">
-          <input type="text" id="quiz3_student_name" class="quiz-name-input" autocomplete="name" dir="auto" aria-label="שם פרטי ושם משפחה">
+          <input type="text" id="${doc.id}_student_name" class="quiz-name-input" autocomplete="name" dir="auto" aria-label="שם פרטי ושם משפחה">
           <span>.</span>
         </span>
       </div>
       <p class="quiz-topic">בניין קל, גזרת השלמים</p>
-      <p class="quiz-instruction">תרגמו לארמית ונקדו בהתאם:</p>
-    `;
-
-    const nameInput = bodyEl.querySelector("#quiz3_student_name");
-    nameInput.value = getValue("quiz3_student_name");
+      <p class="quiz-instruction">תרגמו לארמית ונקדו בהתאם:</p>`);
+    const nameInput = bodyEl.querySelector("input");
+    nameInput.value = getValue(nameInput.id);
     nameInput.addEventListener("focus", () => {
       lastFocusedInput = nameInput;
     });
-    nameInput.addEventListener("input", () => {
-      setValue("quiz3_student_name", nameInput.value);
-    });
+    nameInput.addEventListener("input", () => setValue(nameInput.id, nameInput.value));
 
-    const listEl = document.createElement("div");
-    listEl.className = "quiz-list";
-
-    doc.items.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "quiz-item";
-
-      const promptEl = document.createElement("span");
-      promptEl.className = "quiz-prompt";
-      promptEl.textContent = `${item.num} ${item.prompt}`;
-
-      const eqEl = document.createElement("span");
-      eqEl.className = "quiz-eq";
-      eqEl.textContent = "=";
-
-      const ansWrap = document.createElement("div");
-      ansWrap.className = "quiz-answer-wrap";
-
-      const input = document.createElement("input");
-      input.type = "text";
-      input.className = "quiz-input";
-      input.id = item.id;
-      input.dataset.fieldId = item.id;
-      input.autocomplete = "off";
-      input.spellcheck = false;
-      input.dir = "auto";
-      input.setAttribute("aria-label", `${item.num} ${item.prompt}`);
-      input.value = getValue(item.id);
-
-      input.addEventListener("focus", () => {
-        lastFocusedInput = input;
-      });
-      input.addEventListener("input", () => {
-        setValue(item.id, input.value);
-        clearFieldCheckState(input);
-      });
-
-      const dot = document.createElement("span");
-      dot.className = "quiz-dot";
-      dot.textContent = ".";
-
-      ansWrap.appendChild(input);
-      ansWrap.appendChild(dot);
-
-      const revealInline = document.createElement("span");
-      revealInline.className = "quiz-reveal-inline";
-      revealInline.dataset.revealFor = item.id;
-      revealInline.hidden = true;
-
-      row.appendChild(promptEl);
-      row.appendChild(eqEl);
-      row.appendChild(ansWrap);
-      row.appendChild(revealInline);
-      listEl.appendChild(row);
-    });
-
-    bodyEl.appendChild(listEl);
-
-    const wish = document.createElement("p");
-    wish.className = "closing-wish";
-    wish.textContent = "בהצלחה!";
-    bodyEl.appendChild(wish);
-
+    bodyEl.prepend(renderSourceNote(doc));
+    bodyEl.append(renderWordList(doc.items), element("p", "closing-wish", "בהצלחה!"));
     pageEl.appendChild(bodyEl);
     containerEl.appendChild(pageEl);
   }
@@ -657,9 +617,20 @@
       }
     });
 
-    scoreEl.hidden = false;
+    scoreEl.hidden = totalCount === 0;
     scoreEl.textContent = `תוצאה: ${correctCount} מתוך ${totalCount} נכונות`;
     scoreEl.classList.toggle("all-good", totalCount > 0 && correctCount === totalCount);
+  }
+
+  // onlyMistakes: בייצוא עם בדיקה התשובה הנכונה מופיעה רק ליד מה ששגוי, חסר או פתוח
+  function fillBadges(show, onlyMistakes) {
+    containerEl.querySelectorAll("[data-reveal-for]").forEach((badge) => {
+      const spec = window.ANSWER_KEY[badge.dataset.revealFor];
+      const field = document.getElementById(badge.dataset.revealFor);
+      const visible = show && spec && !(onlyMistakes && spec.type !== "open" && !field.matches(".is-wrong, .is-empty"));
+      badge.hidden = !visible;
+      badge.textContent = visible ? (spec.type === "open" ? "תשובה לדוגמה: " : "") + spec.canonical : "";
+    });
   }
 
   function applyRevealState() {
@@ -670,51 +641,48 @@
       fix.hidden = !isRevealed;
     });
 
-    const badges = containerEl.querySelectorAll("[data-reveal-for]");
-    badges.forEach((badge) => {
-      const id = badge.dataset.revealFor;
-      const spec = window.ANSWER_KEY[id];
-      if (!spec || !isRevealed) {
-        badge.hidden = true;
-        badge.textContent = "";
-      } else {
-        badge.textContent = spec.canonical;
-        badge.hidden = false;
-      }
-    });
+    fillBadges(isRevealed);
   }
 
   /* ---------- Navigation & Events ---------- */
+
+  // כותרת הדף היא גם שם הקובץ שהדפדפן מציע בשמירה כ־PDF
+  function docTitle(doc) {
+    return `ארמית מקראית, שיעור ${doc.lesson}, ${doc.short}`;
+  }
+
+  function renderDocSelect() {
+    const groups = {};
+    Object.values(DOCS).forEach((doc) => {
+      if (!groups[doc.lesson]) {
+        groups[doc.lesson] = document.createElement("optgroup");
+        groups[doc.lesson].label = `שיעור ${doc.lesson} (${doc.date})`;
+        docSelect.appendChild(groups[doc.lesson]);
+      }
+      groups[doc.lesson].appendChild(new Option(`${doc.short}: ${doc.name}`, doc.id));
+    });
+  }
 
   function renderCurrentDoc() {
     isRevealed = false;
     lastFocusedInput = null;
     clearAllCheckStates();
 
-    tabButtons.forEach((tab) => {
-      const active = tab.dataset.doc === currentDoc;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", String(active));
-    });
-
-    if (currentDoc === "hw6") {
-      renderHW6();
-    } else {
-      renderQuiz3();
-    }
+    const doc = DOCS[currentDoc];
+    docSelect.value = currentDoc;
+    document.title = docTitle(doc);
+    containerEl.replaceChildren();
+    if (doc.pages) renderWorksheet(doc);
+    else renderQuiz(doc);
+    containerEl.querySelectorAll("textarea").forEach(autoResizeTextarea);
     applyRevealState();
   }
 
-  tabButtons.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const targetDoc = tab.dataset.doc;
-      if (targetDoc && targetDoc !== currentDoc) {
-        currentDoc = targetDoc;
-        saveState();
-        renderCurrentDoc();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    });
+  docSelect.addEventListener("change", () => {
+    currentDoc = docSelect.value;
+    saveState();
+    renderCurrentDoc();
+    window.scrollTo({ top: 0 });
   });
 
   btnCheck.addEventListener("click", checkCurrentDoc);
@@ -725,22 +693,46 @@
   });
 
   btnClear.addEventListener("click", () => {
-    const prefix = currentDoc === "hw6" ? "hw6_" : "quiz3_";
+    if (!confirm(`למחוק את כל התשובות ב"${DOCS[currentDoc].short}"? אי אפשר לשחזר אותן.`)) return;
     Object.keys(state.values).forEach((k) => {
-      if (k.startsWith(prefix)) {
-        delete state.values[k];
-      }
+      if (k.startsWith(currentDoc + "_")) delete state.values[k];
     });
     saveState();
     renderCurrentDoc();
   });
 
-  function handleExportPDF() {
+  window.addEventListener("beforeprint", () => {
+    containerEl.querySelectorAll("[data-field-id]").forEach((el) => {
+      el.nextElementSibling.textContent = el.value;
+    });
+  });
+
+  // ייצוא עם בדיקה: אותו דף, עם הציון, סימון ליד כל תשובה, והתשובה הנכונה ליד מה שצריך תיקון
+  function exportChecked() {
+    checkCurrentDoc();
+    const report = element("p", "check-report", scoreEl.hidden ? "שאלות פתוחות: ליד כל תשובה מופיעה תשובה לדוגמה" : scoreEl.textContent);
+    containerEl.querySelector(".page-body").prepend(report);
+    document.body.classList.add("print-checked");
+    document.title = `${docTitle(DOCS[currentDoc])}, עם בדיקה`;
+    fillBadges(true, true);
+    containerEl.querySelectorAll(".vw-fix").forEach((fix) => {
+      fix.hidden = false;
+    });
+    window.addEventListener(
+      "afterprint",
+      () => {
+        report.remove();
+        document.body.classList.remove("print-checked");
+        document.title = docTitle(DOCS[currentDoc]);
+        applyRevealState();
+      },
+      { once: true }
+    );
     window.print();
   }
 
-  btnExportTop.addEventListener("click", handleExportPDF);
-  btnExportBottom.addEventListener("click", handleExportPDF);
+  btnExport.addEventListener("click", () => window.print());
+  btnExportChecked.addEventListener("click", exportChecked);
 
   /* ---------- Zoom & Trackpad / Touch Pinch ---------- */
 
@@ -844,7 +836,9 @@
   );
 
   // Init
+  navigator.storage?.persist?.(); // מבקש מהדפדפן לא לפנות את התשובות השמורות כשחסר מקום
   renderNiqqudDock();
+  renderDocSelect();
   renderCurrentDoc();
   applyZoom(currentZoom);
 })();

@@ -55,7 +55,7 @@
   const PERSON_TERMS = {
     נסתר: "3sm", נסתרת: "3sf", נסתרים: "3pm", נסתרות: "3pf",
     נוכח: "2sm", נוכחת: "2sf", נוכחים: "2pm", נוכחות: "2pf",
-    מדבר: "1s_", מדברים: "1p_",
+    מדבר: "1s_", מדברים: "1p_", אני: "1s_", אנחנו: "1p_", אנו: "1p_",
     הוא: "3sm", היא: "3sf", הם: "3pm", הן: "3pf", אתה: "2sm", את: "2sf", אתם: "2pm", אתן: "2pf",
     יחיד: "_s_", יחידה: "_sf", רבים: "_p_", רבות: "_pf", זכר: "__m", נקבה: "__f",
     ראשון: "1__", שני: "2__", שלישי: "3__", 1: "1__", 2: "2__", 3: "3__", גוף: "___"
@@ -79,7 +79,8 @@
     const u = parsePerson(user);
     const c = parsePerson(canonical);
     if (!u || u[1] === "_") return false;
-    if (c[0] === "2" && u[0] === "_") return false;
+    if ("12".includes(c[0]) && u[0] === "_") return false;
+    if (c[2] === "f" && u[2] === "_") return false; // "רבים" אינו תשובה ל"רבות"
     if (c[0] === "_") c[0] = "3"; // בינוני: "נסתר" מתקבל כמו "יחיד"
     if (c[2] === "_") c[2] = "m";
     return u.every((v, i) => v === "_" || v === c[i]);
@@ -257,7 +258,7 @@
 
   function checkField(fieldId, rawValue) {
     const spec = global.ANSWER_KEY[fieldId];
-    if (!spec) return { status: "none" };
+    if (!spec || spec.type === "open") return { status: "none" };
 
     const value = (rawValue || "").trim();
 

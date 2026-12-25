@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="sticky-chrome no-print">
@@ -18,14 +18,10 @@
           <span class="brand-sub">תרגול אינטראקטיבי · ד״ר אוהד אבודרהם</span>
         </div>
 
-        <nav class="doc-tabs" role="tablist" aria-label="בחירת דף עבודה">
-          <button type="button" class="doc-tab is-active" role="tab" aria-selected="true" data-doc="hw6">
-            תרגול בית ו׳
-          </button>
-          <button type="button" class="doc-tab" role="tab" aria-selected="false" data-doc="quiz3">
-            בוחן ג׳ (דוגמה)
-          </button>
-        </nav>
+        <label class="doc-picker">
+          <span>תרגול:</span>
+          <select id="doc-select"></select>
+        </label>
 
         <div class="toolbar-actions">
           <div class="zoom-controls" role="group" aria-label="זום תצוגה">
@@ -35,9 +31,6 @@
           </div>
           <button type="button" id="btn-clear" class="tool-btn tool-btn-ghost" title="נקה את התשובות בדף הנוכחי">
             נקה תשובות
-          </button>
-          <button type="button" id="btn-export-top" class="tool-btn tool-btn-primary">
-            ייצוא ל־PDF
           </button>
         </div>
       </div>
@@ -68,8 +61,11 @@
           <button type="button" id="btn-reveal" class="action-btn action-btn-reveal" aria-pressed="false">
             חשוף תשובות נכונות
           </button>
-          <button type="button" id="btn-export-bottom" class="action-btn action-btn-export">
-            ייצוא ל־PDF
+          <button type="button" id="btn-export-checked" class="action-btn action-btn-export" title="PDF עם התשובות שלך, הציון, סימון כל תשובה והתיקונים">
+            ייצוא עם תשובות ובדיקה
+          </button>
+          <button type="button" id="btn-export" class="action-btn action-btn-reveal" title="PDF של הדף עם התשובות שלך, בלי בדיקה">
+            ייצוא דף נקי
           </button>
         </div>
         <div id="score-summary" class="score-summary" hidden aria-live="polite"></div>
@@ -77,8 +73,9 @@
     </section>
   </main>
 
-  <script src="data.js?v=2"></script>
-  <script src="checker.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="lessons.js?v=3"></script>
+  <script src="checker.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

@@ -2,14 +2,10 @@ window.WORKSHEET_DATA = {
   hw6: {
     id: "hw6",
     title: "נטיית הפועל: תרגול בית ו",
+    instruction: "תרגמו לעברית והשלימו את המשבצות החסרות בטבלאות המצורפות:",
     pages: [
       {
-        pageNumber: 1,
-        hasHeader: true,
-        footnote: {
-          num: "1",
-          html: 'הנמכת תנועה בהשפעת לה"פ גרונית (תבנית רגילה <span class="aramaic-inline">הַכְתֵּבוּ</span> וכיו"ב).'
-        },
+        footnotes: [["1", 'הנמכת תנועה בהשפעת לה"פ גרונית (תבנית רגילה <span class="aramaic-inline">הַכְתֵּבוּ</span> וכיו"ב).']],
         blocks: [
           {
             type: "question",
@@ -97,9 +93,6 @@ window.WORKSHEET_DATA = {
         ]
       },
       {
-        pageNumber: 2,
-        hasHeader: false,
-        footnote: null,
         blocks: [
           {
             type: "nounContinuation",
@@ -194,7 +187,7 @@ window.WORKSHEET_DATA = {
                 nounClass: "noun-head",
                 showHeader: true,
                 rows: [
-                  { label: "נקבה, יחידה", idPrefix: "hw6_q4_n2_sg", prefillNifrad: "יָקְדָה" },
+                  { label: "נקבה, יחידה", idPrefix: "hw6_q4_n2_sg", prefill: { nifrad: "יָקְדָה" } },
                   { label: "נקבה, רבות", idPrefix: "hw6_q4_n2_pl" }
                 ]
               }
@@ -203,13 +196,8 @@ window.WORKSHEET_DATA = {
         ]
       },
       {
-        pageNumber: 3,
-        hasHeader: false,
-        footnote: {
-          num: "2",
-          html: "תרגמו ונתחו כציווי, נוכח."
-        },
-        hasClosingWish: true,
+        footnotes: [["2", "תרגמו ונתחו כציווי, נוכח."]],
+        closingWish: true,
         blocks: [
           {
             type: "question",
