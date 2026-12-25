@@ -26,7 +26,7 @@
   let state = loadState();
   const DOCS = window.WORKSHEET_DATA;
   const urlDoc = new URLSearchParams(window.location.search).get("doc");
-  let currentDoc = [urlDoc, state.activeDoc, "hw6"].find((id) => id && Object.hasOwn(DOCS, id));
+  let currentDoc = urlDoc && Object.hasOwn(DOCS, urlDoc) ? urlDoc : window.LATEST_DOC;
   let currentZoom = clampZoom(state.zoom || 1);
   let isRevealed = false;
   let lastFocusedInput = null;
