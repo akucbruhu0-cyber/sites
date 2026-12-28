@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>מאגר ההקלטות</title>
+<link rel="stylesheet" href="../digital-hebrew-whatsapp-transcription-tool/style.css">
+<style>
+body{display:grid;grid-template:auto minmax(0,1fr)/76px minmax(260px,24vw) minmax(0,1fr) 316px;block-size:100dvh;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px;border-block-end:1px solid var(--line)}
+header h1{font-size:17px;white-space:nowrap}
+header input{flex:1;font-size:16px;font-weight:600}
+#state{font-size:13px;color:var(--mute);min-inline-size:84px}#state.bad{color:var(--bad);font-weight:600}
+header button{white-space:nowrap}header button:disabled{opacity:.4}
+nav{overflow:auto;padding:10px 8px;background:var(--side);display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;background:none;padding:7px 4px;flex:none}
+nav button[aria-current=true]{background:var(--acc);color:var(--on);font-weight:600}
+nav i{font-style:normal;font-size:11px;font-weight:600;min-inline-size:14px;color:var(--warn)}nav i.ok{color:var(--acc)}nav [aria-current=true] i{color:var(--on)}
+#check{border:1.5px solid var(--warn);border-radius:12px;padding:12px;margin-block-end:18px}#check.done{border-color:var(--line)}
+#todo{display:flex;flex-wrap:wrap;gap:6px}#todo:not(:empty){margin-block-end:10px}#todo button{font-size:13px;padding:5px 10px;color:var(--warn)}
+.ask{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;gap:10px;align-items:start;padding-block:9px;border-block-start:1px solid var(--line)}.ask p{margin:0;padding-block:5px;line-height:1.5;overflow-wrap:anywhere}.ask textarea{inline-size:100%;min-block-size:0}.ask .sw{padding-block:6px}.ask.closed p{color:var(--mute)}.ask .link{padding:0;font:inherit}
+.col{overflow:auto;padding:14px;scrollbar-width:thin}
+#shots{background:var(--fill)}#shots img{display:block;inline-size:100%;border-radius:10px;margin-block-end:12px;cursor:zoom-in}
+#side{border-inline-start:1px solid var(--line)}
+h2{font-size:13px;font-weight:650;margin:18px 0 8px;display:flex;align-items:center;gap:8px}h2:first-child{margin-block-start:0}h2 .link{margin-inline-start:auto;font-size:13px}
+.f{display:block;margin-block-end:9px}.f>span{display:block;font-size:12.5px;color:var(--mute);margin-block-end:3px}
+.f>:is(input,select,textarea){inline-size:100%}
+.f textarea{max-block-size:none}
+textarea{field-sizing:content;min-block-size:2.9em;resize:vertical;line-height:1.5;display:block}
+.miss{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-block-end:10px}
+.rec .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:8px}.top b{font-variant-numeric:tabular-nums}
+.rec audio{inline-size:100%;block-size:38px;margin-block-end:8px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.top .sw{margin-inline-start:auto}
+.warn{color:var(--warn);font-size:12.5px}
+.sp{display:grid;grid-template-columns:76px 1fr 66px;gap:5px;margin-block-end:9px}.sp>:last-child{grid-column:1/-1}
+.sent{margin:0 0 4px;padding:7px 10px;border-radius:9px;background:var(--fill);white-space:pre-wrap}
+table{inline-size:100%;border-collapse:collapse}td,th{padding:2px 3px;text-align:start;vertical-align:top;font-weight:400}th{font-size:12px;color:var(--mute)}
+td input,td select,td textarea{inline-size:100%}td textarea{min-block-size:0}td:first-child{color:var(--mute);padding-block-start:8px;font-variant-numeric:tabular-nums}
+td:last-child{white-space:nowrap}td .day{font-size:11px;padding-inline:4px;margin-block-start:3px}
+td .v{display:block;padding:6px 9px;color:var(--mute)}
+#zoom{max-inline-size:96vw;max-block-size:96vh;padding:0;border:0;border-radius:12px;overflow:auto}#zoom img{display:block;max-inline-size:92vw}
+#talk{margin-block-end:18px}.say{margin:0 0 8px;padding:8px 11px;border-radius:10px;background:var(--fill);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.say small{display:flex;gap:8px;color:var(--mute);font-size:12px}.say small button{margin-inline-start:auto;font-size:12px;padding:0}
+#talk form{display:flex;gap:8px;align-items:end}#talk form textarea{flex:1;min-block-size:0}#talk details{font-size:12.5px;color:var(--mute);margin-block-start:8px}#talk details p{margin:3px 0}
+nav button.new::before{content:'';inline-size:7px;block-size:7px;border-radius:50%;background:var(--bad)}
+#gate{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--card);text-align:center;padding:24px;z-index:9}#gate[hidden]{display:none}
+@media(max-width:1080px){body{grid-template-columns:76px 230px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,38vh)}#side{grid-column:2/-1;border:0;border-block-start:1px solid var(--line)}nav{grid-row:2/4}}
+@media(max-width:760px){body{display:block;block-size:auto;overflow:visible}header{position:sticky;inset-block-start:0;z-index:3;background:var(--card);flex-wrap:wrap;padding:8px 12px}header #title{order:9;flex:1 0 100%}header button{padding:6px 10px;font-size:13px}#site{display:none}
+nav{flex-direction:row;padding:6px 10px}nav button{padding:7px 9px}.col{overflow:visible;padding:14px 12px}#shots img{max-inline-size:340px;margin-inline:auto}.two,.ask{grid-template-columns:minmax(0,1fr)}
+thead{display:none}tr{display:grid;grid-template-columns:24px 92px minmax(0,1fr) auto;gap:6px;padding-block:8px;border-block-end:1px solid var(--line)}td{padding:0}td:nth-child(4){grid-column:1/-1;order:9}td:nth-child(5),td:nth-child(6){display:none}
+input,textarea,select{font-size:16px}}
+</style>
+</head>
+<body>
+<header><button data-step="-1" title="חץ ימינה במקלדת">→ הקודמת</button><h1 id="num"></h1><button data-step="1" title="חץ שמאלה במקלדת">הבאה ←</button><input id="title" data-p="title" aria-label="כותרת הדוגמה"><label class="sw"><input type="checkbox" data-p="approved" id="ok">עברתי ואישרתי</label><span id="state" role="status"></span><button id="site">פתיחה באתר התמלול</button><button class="main" id="out"></button></header>
+<nav id="list" aria-label="דוגמאות"></nav>
+<div class="col" id="shots"></div><main class="col" id="mid"></main><aside class="col" id="side" aria-label="פרטי הדוגמה"></aside>
+<dialog id="zoom"><img alt=""></dialog><div id="gate" hidden><h1></h1><p></p></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let all = [], d, timer = 0, busy = false, failed = false, me = '';
+/* ---------- שני מצבים לאותו קובץ: במחשב מול server.py, ובאתר המשותף מול הסקריפט שבדרייב. בלי קישור אישי אין גישה ---------- */
+const LOCAL = location.port === '8765', SITE = '../digital-hebrew-whatsapp-transcription-tool/';
+const store = (k, v) => { try { return v === undefined ? localStorage[k] : localStorage[k] = v; } catch { return ''; } };
+{ const k = /^#k=([\w-]+~\w+)$/.exec(location.hash); if (k) { store('corpusLink', k[1]); history.replaceState(0, '', location.pathname); } } // הקוד לא נשאר בשורת הכתובת
+async function call(op, args) {
+  const [id, code] = (store('corpusLink') || '').split('~'); if (!code) return { status: 401 };
+  const r = await fetch(`https://script.google.com/macros/s/${id}/exec`, { method: 'POST', credentials: 'omit', body: JSON.stringify({ code, op, ...args }) }); return r.json();
+}
+const files = new Map(), url = (n, f) => `/media/${n}/${encodeURIComponent(f)}`;
+const api = LOCAL ? {
+  sync: async () => ({ status: 200, all: await (await fetch('/api/examples')).json() }),
+  save: async (n, x) => { const r = await fetch('/api/' + n, { method: 'PUT', body: x }); return { ...await r.json(), status: r.status }; },
+  media: async (n, f) => url(n, f)
+} : {
+  sync: known => call('sync', { known }),
+  save: (n, x) => call('save', { n, d: JSON.parse(x) }),
+  media(n, f) { // כל קובץ יורד פעם אחת ונשאר בזיכרון של הדף בלבד
+    const k = url(n, f); if (!files.has(k)) { const p = call('file', { n, name: f }).then(j => { if (j.status !== 200) throw Error(j.error); return URL.createObjectURL(new Blob([Uint8Array.from(atob(j.b64), c => c.charCodeAt(0))], { type: j.type })); }); p.catch(() => files.delete(k)); files.set(k, p); }
+    return files.get(k);
+  }
+};
+function fill() { // תמונות והקלטות נטענות אחרי הציור
+  const n = d.n;
+  setTimeout(() => { if (d.n === n) document.querySelectorAll('[data-media]:not([src])').forEach(async e => { const w = e.nextElementSibling; try { e.src = await api.media(n, e.dataset.media); w.textContent = ''; } catch { w.textContent = 'הקובץ לא נטען. מעבר לדוגמה אחרת וחזרה ינסה שוב.'; } }); }, LOCAL ? 0 : 250); // מעבר מהיר בין דוגמאות לא מוריד הכול
+}
+const at = p => p.split('.').reduce((o, k) => o?.[k], d);
+const put = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((o, x) => o[x], d)[l] = v; };
+const who = id => d.speakers.find(s => s.id === id)?.label || '';
+
+/* ---------- מה חסר: פרטי החובה של המרצה ---------- */
+const NEED = [['date', 'תאריך'], ['kind', 'מסגרת'], ['relation', 'יחסים'], ['context', 'הקשר']];
+function missing(x) {
+  const m = NEED.filter(([k]) => !x[k]?.trim()).map(([k, l]) => [k, l]);
+  x.speakers.forEach((s, i) => { if (!String(s.age).trim()) m.push([`speakers.${i}.age`, `גיל ${s.label}`]); });
+  x.recs.forEach((r, i) => { if (r.file && !(r.attach ? r.text : r.summary).trim()) m.push([`recs.${i}.${r.attach ? 'text' : 'summary'}`, `${r.attach ? 'תמלול' : 'סיכום'} הקלטה ${i + 1}`]); });
+  if (x.lengthRef.on && !x.lengthRef.quote.trim()) m.push(['lengthRef.quote', 'ציטוט ההתייחסות לאורך']);
+  return m;
+}
+/* ---------- מה פתוח: שדה חסר, מקום לא ברור בתמלול, והתלבטות שעוד לא נענתה ---------- */
+const UN = '[לא ברור:', open_ = a => !a.ok && !a.reply.trim();
+const todo = x => [...missing(x).map(([p, l]) => [p, `חסר: ${l}`]), ...x.recs.flatMap((r, i) => { const n = r.text.split(UN).length - 1; return n ? [[`recs.${i}.text`, `הקלטה ${i + 1}: ${n === 1 ? 'מקום אחד לא ברור' : `${n} מקומות לא ברורים`}`, 1]] : []; })];
+const left = x => todo(x).length + (x.asks || []).filter(open_).length;
+function jump(p) {
+  const e = $(`[data-p="${p}"]`), un = p.endsWith('.text'), col = e.closest('.col'); let i = -1;
+  if (un) { i = e.value.indexOf(UN, e.selectionEnd === e.value.length ? 0 : e.selectionEnd); if (i < 0) i = e.value.indexOf(UN); }
+  e.focus({ preventScroll: true }); if (i >= 0) e.setSelectionRange(i, e.value.indexOf(']', i) + 1);
+  col.scrollTop += e.getBoundingClientRect().top - col.getBoundingClientRect().top + (i > 0 ? e.offsetHeight * i / e.value.length : 0) - 150; if (innerWidth <= 760) e.scrollIntoView({ block: 'center' });
+}
+/* ---------- ציור ---------- */
+/* שדה תאריך רגיל מוחק בשקט תאריך בלי יום. לכן כאן טקסט: יום מלא נשמר כ-ISO, וכל השאר ("אוגוסט 2026") כמו שנכתב */
+const ISO = /^\d{4}-\d\d-\d\d$/, showDate = v => ISO.test(v) ? v.split('-').reverse().map(Number).join('.') : v;
+function readDate(t) { const m = /^(\d{1,2})[./-](\d{1,2})[./-](20\d\d)$/.exec(t = t.trim()), v = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; return v && !isNaN(Date.parse(v)) && new Date(v).getUTCDate() === +m[1] ? v : t; }
+const inp = (l, p, x = '') => `<label class="f"><span>${l}</span><input data-p="${p}" value="${esc(at(p))}" ${x}></label>`;
+const area = (l, p, x = '') => `<label class="f"><span>${l}</span><textarea data-p="${p}" ${x}>${esc(at(p))}</textarea></label>`;
+const sel = (p, list, l) => `<select data-p="${p}" aria-label="${l}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === at(p) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const people = () => d.speakers.map(s => [s.id, s.label]);
+const chk = (p, l) => `<label class="sw"><input type="checkbox" data-p="${p}" ${at(p) ? 'checked' : ''}>${l}</label>`;
+function draw() {
+  $('#num').textContent = `דוגמה ${d.n}`; $('#title').value = d.title; $('#ok').checked = d.approved;
+  $('#shots').innerHTML = d.images.map((i, k) => `<img data-media="${esc(i.file)}" alt="צילום מסך ${k + 1}" title="לחיצה להגדלה"><p class="hint">${LOCAL ? '' : 'הצילום נטען…'}</p>`).join('') || '<p class="hint">אין צילום מסך לדוגמה הזו.</p>';
+  $('#mid').innerHTML = `<section id="check"><h2 id="left"></h2><div id="todo"></div>${(d.asks || []).map((a, i) => `<div class="ask" data-ask="${i}"><p>${esc(a.q).replace(/דוגמה (\d\d)/g, '<button class="link" data-n="$1">דוגמה $1</button>')}</p><textarea rows="1" data-p="asks.${i}.reply" placeholder="התגובה שלך" aria-label="תגובה להתלבטות ${i + 1}">${esc(a.reply)}</textarea>${chk(`asks.${i}.ok`, 'מקובל')}</div>`).join('')}
+    ${area('הערות נוספות שלי על הדוגמה (פנימי, לא יוצא בתוצרים)', 'remarks', 'placeholder="כל דבר שתרצה להעיר או לבקש"')}</section><section id="talk"></section><h2>הקלטות</h2>` + d.recs.map((r, i) => `<section class="rec"><div class="top"><b>הקלטה ${i + 1} · ${esc(r.dur || 'אורך לא נראה')}</b><span>${esc(who(r.from))}, ${esc(r.time)}</span>${r.file ? chk(`recs.${i}.attach`, 'לצרף את ההקלטה עצמה') : '<span class="warn">תוכן לא נמסר</span>'}</div>
+    ${r.file ? `<audio controls preload="metadata" data-media="${esc(r.file)}"></audio><p class="hint">${LOCAL ? '' : 'ההקלטה נטענת…'}</p>` : ''}<p class="warn" data-warn="${i}"></p>
+    <div class="two">${area('תמלול', `recs.${i}.text`)}${area('סיכום', `recs.${i}.summary`)}</div></section>`).join('') +
+    `<h2>השיחה מהצילום<button class="link" data-act="addMsg">הוספת שורה</button></h2><table><thead><tr><th style="width:26px">מס'</th><th style="width:96px">שעה</th><th style="width:104px">דובר</th><th>תוכן</th><th style="width:58px">בתגובה ל־</th><th style="width:84px">אימוג'י</th><th style="width:46px"></th></tr></thead><tbody>` +
+    d.msgs.map((m, i) => `<tr><td>${i + 1}</td><td><input data-p="msgs.${i}.time" value="${esc(m.time)}" aria-label="שעה">${m.date == null ? '' : `<input class="day" type="date" data-p="msgs.${i}.date" value="${esc(m.date)}" aria-label="תאריך ההודעה">`}</td><td>${sel(`msgs.${i}.from`, people(), 'דובר')}</td><td>${m.type === 'voice' ? `<span class="v">${d.recs[m.rec] ? `הקלטה ${m.rec + 1}, ${esc(d.recs[m.rec].dur || 'אורך לא נראה')}` : 'הקלטה'}</span>` : `${m.type === 'text' ? '' : `<input data-p="msgs.${i}.desc" value="${esc(m.desc)}" aria-label="תיאור המדיה" placeholder="מה רואים בתמונה">`}<textarea rows="1" data-p="msgs.${i}.text" aria-label="תוכן ההודעה">${esc(m.text)}</textarea>`}${m.note == null ? '' : `<textarea data-p="msgs.${i}.note" rows="1" placeholder="הערה" aria-label="הערה לשורה">${esc(m.note)}</textarea>`}</td>
+      <td><input data-reply="${i}" value="${m.reply == null ? '' : m.reply + 1}" inputmode="numeric" aria-label="בתגובה לשורה"></td><td><input data-rx="${i}" value="${esc((m.rx || []).map(r => `${r.e} ${who(r.by).replace(/^דובר(ת)? /, '')}`).join(', '))}" title="אימוג'י ואחריו הדובר, למשל: 😂 א'" aria-label="תגובות אימוג'י"></td><td><button class="link" data-act="more" data-i="${i}" title="הוספת תאריך או הערה" aria-label="הוספת תאריך או הערה לשורה ${i + 1}">＋</button><button class="link bad" data-act="delMsg" data-i="${i}" aria-label="מחיקת שורה ${i + 1}">✕</button></td></tr>`).join('') + '</tbody></table>';
+  $('#side').innerHTML = `<h2>מה נשלח בקבוצה</h2>${d.sent.map(s => `<p class="sent">${esc(s)}</p>`).join('') || '<p class="hint">לא צורף תיאור לדוגמה הזו.</p>'}
+    <h2>פרטים</h2><label class="f"><span>תאריך</span><input data-p="date" value="${esc(showDate(d.date))}" placeholder="22.8.2025, או רק אוגוסט 2026"></label><label class="f"><span>מסגרת</span>${sel('kind', ['', 'שיחה פרטית', 'קבוצה'].map(v => [v, v || 'לבחור']), 'מסגרת')}</label>${inp('יחסים בין הדוברים', 'relation', 'placeholder="למשל: חברים, אחים, עמיתים לעבודה"')}${area('הקשר ורקע (גוף שלישי)', 'context')}
+    <h2>דוברים<button class="link" data-act="addSp">הוספה</button></h2>${d.speakers.map((s, i) => `<div class="sp"><input data-p="speakers.${i}.label" value="${esc(s.label)}" aria-label="כינוי ${i + 1} בתוצרים"><input data-p="speakers.${i}.name" value="${esc(s.name)}" placeholder="שם פרטי" aria-label="שם ${esc(s.label)}"><input data-p="speakers.${i}.age" value="${esc(s.age)}" placeholder="גיל" aria-label="גיל ${esc(s.label)}"><input data-p="speakers.${i}.info" value="${esc(s.info)}" placeholder="פרט נוסף שיופיע בתוצר" aria-label="פרט על ${esc(s.label)}"></div>`).join('')}
+    <label class="f"><span>הטלפון שממנו צולם</span>${sel('me', [...people(), ['', 'לא מופיע/ה בצילום']], 'הטלפון שממנו צולם')}</label>
+    <h2>התייחסות לאורך ההקלטה</h2>${chk('lengthRef.on', 'יש התייחסות מפורשת')}<div style="block-size:8px"></div>${area('הציטוט', 'lengthRef.quote')}
+    <h2>ניתוח והערות</h2>${area('ניתוח', 'analysis')}${area('הערות חופשיות (פנימי)', 'notes')}
+    <h2>החלפות בגרסה האנונימית<button class="link" data-act="addMask">הוספה</button></h2><p class="hint">שמות הדוברים מוחלפים לבד בכינוי, חוץ משמות שהם גם מילה רגילה. כאן מוסיפים אותם ושמות של אנשים אחרים. בגרסה עם השמות רק מספרים מוסתרים.</p>${d.mask.map((_, i) => `<div class="two" style="margin-block-start:6px"><input data-p="mask.${i}.from" value="${esc(d.mask[i].from)}" aria-label="שם להסתרה"><input data-p="mask.${i}.to" value="${esc(d.mask[i].to)}" aria-label="במקומו"></div>`).join('')}`;
+  talk(); marks(); fill();
+}
+/* ---------- תגובות והיסטוריה ---------- */
+const when = t => new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }), drafts = {};
+const FIELD = { title: 'כותרת', date: 'תאריך', kind: 'מסגרת', relation: 'יחסים', approved: 'אישור', lengthRef: 'התייחסות לאורך', me: 'הטלפון המצולם', speakers: 'דוברים', mask: 'החלפות', context: 'הקשר', analysis: 'ניתוח', notes: 'הערות', recs: 'הקלטות', msgs: 'השיחה', asks: 'התלבטויות', remarks: 'הערות נוספות' };
+const lastBy = x => [...(x.log || []), ...(x.comments || [])].filter(e => e.by !== me).map(e => e.at).sort().at(-1) || '';
+function talk() {
+  const c = d.comments || [], l = d.log || []; if (LOCAL && !c.length && !l.length) return; const f = document.activeElement?.id === 'say' && [$('#say').selectionStart, $('#say').selectionEnd];
+  $('#talk').innerHTML = `<h2>תגובות${c.length ? ` (${c.length})` : ''}</h2>${c.map(x => `<div class="say"><small><b>${esc(x.by)}</b><span>${when(x.at)}</span>${x.by === me ? `<button class="link" data-act="unsay" data-i="${esc(x.id)}">מחיקה</button>` : ''}</small>${esc(x.text)}</div>`).join('')}
+    ${LOCAL ? '' : `<form><textarea rows="1" id="say" aria-label="תגובה חדשה" placeholder="תגובה שכל העורכים יראו">${esc(drafts[d.n])}</textarea><button class="main">שליחה</button></form>`}
+    ${l.length ? `<details><summary>עריכה אחרונה: ${esc(l.at(-1).by)}, ${when(l.at(-1).at)}</summary>${l.toReversed().map(e => `<p>${esc(e.by)}, ${when(e.at)}: ${e.f.map(k => FIELD[k] || '').filter(Boolean).join(', ')}</p>`).join('')}</details>` : ''}`;
+  if (f) { $('#say').focus({ preventScroll: true }); $('#say').setSelectionRange(...f); }
+}
+async function say(op, args) {
+  const x = d, j = await call(op, { n: x.n, ...args }).catch(() => ({})); if (j.status !== 200) { state('התגובה לא נשלחה. ' + (j.error || 'אין חיבור'), true); return false; }
+  const now = all.find(y => y.n === x.n); now.comments = j.comments; now.sig = j.sig; if (now === d) talk(); return true;
+}
+document.addEventListener('submit', async e => {
+  e.preventDefault(); const n = d.n, b = e.target.querySelector('button'), t = $('#say').value; if (!t.trim()) return; b.disabled = true;
+  if (await say('comment', { text: t })) { delete drafts[n]; if (d.n === n) talk(); } else b.disabled = false;
+});
+/* ---------- מיזוג: שדה שרק צד אחד שינה נשמר, ובשדה ששניהם שינו נשארת הגרסה שכבר נשמרה והנוסח השני הולך לתגובה ---------- */
+const base = {}; // הגרסה האחרונה שראינו מהשרת, לכל דוגמה
+const META = ['rev', 'sig', 'dir', 'comments', 'log'];
+function merge(b, m, t, clash, path = '') {
+  const J = JSON.stringify, B = J(b), M = J(m), T = J(t), obj = v => v && typeof v === 'object';
+  if (M === B || M === T) return t; if (T === B) return m;
+  if (obj(b) && obj(m) && obj(t) && Array.isArray(b) === Array.isArray(m) && Array.isArray(m) === Array.isArray(t) && (!Array.isArray(b) || b.length === m.length && m.length === t.length)) {
+    const o = Array.isArray(b) ? [] : {}; for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = !path && META.includes(k) ? t[k] : merge(b[k], m[k], t[k], clash, path + '.' + k); if (v !== undefined) o[k] = v; } return o;
+  }
+  clash.push([path.slice(1), m]); return t;
+}
+function take(t) { // גרסה חדשה מהשרת, בלי לאבד את מה שמוקלד עכשיו
+  const i = all.findIndex(x => x.n === t.n), mine = all[i], clash = [], x = merge(base[t.n], mine, t, clash), cur = d === mine;
+  base[t.n] = structuredClone(t); all[i] = structuredClone(x); if (cur) { d = all[i]; redraw(); }
+  if (JSON.stringify(x) === JSON.stringify(t)) dirty.delete(t.n); else dirty.add(t.n);
+  if (clash.length) call('comment', { n: t.n, text: 'שני עורכים שינו את אותו מקום. נשארה הגרסה שנשמרה ראשונה, וזה הנוסח השני:\n' + clash.map(([p, v]) => `${FIELD[p.split('.')[0]] || p}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n') }).then(j => { const y = all.find(y => y.n === t.n); if (j.status === 200) { y.comments = j.comments; y.sig = j.sig; if (y === d) talk(); } }).catch(() => state('הנוסח השני לא נשמר כתגובה', true));
+}
+function redraw() { // ציור מחדש בלי להזיז את הסמן ואת הגלילה
+  const a = document.activeElement, p = a?.dataset?.p, say_ = a?.id === 'say', s = p || say_ ? [a.selectionStart, a.selectionEnd] : 0, tops = [...document.querySelectorAll('.col')].map(c => c.scrollTop);
+  draw(); const e = say_ ? $('#say') : p && $(`[data-p="${p}"]`); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(...s); } catch { /* שדה בלי סמן */ } }
+  document.querySelectorAll('.col').forEach((c, i) => c.scrollTop = tops[i]);
+}
+const seen = JSON.parse(store('corpusSeen') || '{}'), fresh = x => !LOCAL && lastBy(x) > (seen[x.n] || '');
+function marks() {
+  if (fresh(d) && document.hasFocus()) { seen[d.n] = lastBy(d); store('corpusSeen', JSON.stringify(seen)); }
+  const m = missing(d), set = new Set(m.map(x => x[0]));
+  document.querySelectorAll('[data-p]').forEach(e => e.classList.toggle('miss', set.has(e.dataset.p)));
+  const n = left(d), k = all.indexOf(d);
+  $('#left').textContent = n ? `לעבור על זה (פתוחות: ${n})` : 'הכול טופל'; $('#check').className = n ? '' : 'done';
+  $('#todo').innerHTML = todo(d).map(([p, l]) => `<button data-jump="${p}">${esc(l)}</button>`).join('');
+  document.querySelectorAll('[data-ask]').forEach(e => e.classList.toggle('closed', !open_(d.asks[e.dataset.ask])));
+  document.querySelectorAll('[data-step]').forEach(b => b.disabled = !all[k + +b.dataset.step]);
+  document.querySelectorAll('[data-warn]').forEach(e => { const r = d.recs[e.dataset.warn], t = []; if (r.text.includes(UN)) t.push('יש בתמלול מקום לא ברור. כדאי להאזין.'); if (r.attach && named(d, r)) t.push('בהקלטה נאמר שם, והוא יישמע גם בגרסה האנונימית.'); e.textContent = t.join(' '); });
+  $('#out').textContent = `ייצוא המאושרות (${all.filter(x => x.approved).length})`;
+  $('#list').innerHTML = all.map(x => { const k = left(x); return `<button data-n="${x.n}" aria-current="${x === d}" class="${fresh(x) ? 'new' : ''}" title="${esc(x.title)}${fresh(x) ? ' (יש חדש)' : ''}">${x.n}<i class="${k ? '' : 'ok'}" title="${k ? `פתוחות: ${k}` : x.approved ? 'אושרה' : ''}">${k || (x.approved ? '✓' : '')}</i></button>`; }).join('');
+}
+/* ---------- שמירה ---------- */
+const state = (t, bad) => { $('#state').textContent = t; $('#state').className = bad ? 'bad' : ''; };
+const dirty = new Set(); // דוגמאות שיש בהן שינוי שעוד לא נשמר
+function touch() { dirty.add(d.n); state('שומר…'); marks(); clearTimeout(timer); timer = setTimeout(save, LOCAL ? 500 : 1500); }
+async function save() {
+  clearTimeout(timer); timer = 0; if (busy) { timer = setTimeout(save, 200); return; } busy = true; let again = 0;
+  try {
+    for (const n of [...dirty]) {
+      const x = all.find(x => x.n === n), sent = JSON.stringify(x); dirty.delete(n);
+      const j = await api.save(n, sent).catch(() => { dirty.add(n); throw Error(LOCAL ? 'האם הממשק פועל?' : 'אין חיבור, מנסה שוב'); });
+      if (j.status === 409 && j.d) { take({ ...j.d, dir: x.dir }); again = 1; continue; }
+      if (j.status !== 200) { dirty.add(n); throw Error(j.error); }
+      const now = all.find(x => x.n === n); base[n] = JSON.parse(sent); for (const o of [now, base[n]]) { o.rev = j.rev; if (j.log) { o.log = j.log; o.sig = j.sig; } } if (now === d && j.log && !$('#talk details[open]')) talk();
+    }
+    failed = false; if (!timer) state(dirty.size ? 'שומר…' : 'נשמר'); if (dirty.size && !timer) timer = setTimeout(save, again ? 0 : 1500);
+  } catch (e) { failed = true; state('לא נשמר! ' + e.message, true); clearTimeout(timer); timer = setTimeout(save, 4000); } finally { busy = false; }
+}
+addEventListener('beforeunload', e => { if (timer || busy || failed || dirty.size) e.preventDefault(); });
+/* ---------- אירועים ---------- */
+document.addEventListener('input', e => {
+  const t = e.target, i = t.dataset.reply; if (t.id === 'say') return void (drafts[d.n] = t.value);
+  if (i != null) { const n = +t.value; d.msgs[i].reply = n >= 1 && n <= d.msgs.length && n - 1 !== +i ? n - 1 : null; return touch(); }
+  if (t.dataset.rx) { d.msgs[t.dataset.rx].rx = t.value.split(',').map(x => x.trim().split(/\s+/)).filter(x => x[0]).map(([e, l]) => ({ e, by: d.speakers.find(s => l && s.label.replace(/^דובר(ת)? /, '').startsWith(l[0]))?.id || '' })); return touch(); }
+  if (t.dataset.p) { put(t.dataset.p, t.type === 'checkbox' ? t.checked : t.dataset.p === 'date' ? readDate(t.value) : t.value); touch(); }
+});
+document.addEventListener('focusout', e => { if (e.target.validity?.badInput) state('תאריך השורה לא נשמר: צריך יום, חודש ושנה', true); });
+const LET = 'אבגדהוזחטיכלמנסעפצקרשת';
+const ACT = {
+  addSp() { d.speakers.push({ id: 's' + Date.now().toString(36), label: `דובר ${LET[d.speakers.length] || d.speakers.length + 1}'`, name: '', age: '', info: '' }); },
+  addMask() { d.mask.push({ from: '', to: '[שם]' }); },
+  addMsg() { d.msgs.push({ time: d.msgs.at(-1)?.time || '', from: d.speakers[0].id, type: 'text', text: '' }); },
+  more(i) { d.msgs[i].date ??= d.date; d.msgs[i].note ??= ''; },
+  delMsg(i) { if (!confirm(`למחוק את שורה ${i + 1}?`)) return false; d.msgs.splice(i, 1); for (const m of d.msgs) if (m.reply != null) m.reply = m.reply === i ? null : m.reply > i ? m.reply - 1 : m.reply; }
+};
+async function go(x) {
+  if (!x || x === d) return; if (timer) await save(); if (failed) return;
+  d = x; history.replaceState(0, '', '#' + d.n); draw(); document.querySelectorAll('.col').forEach(c => c.scrollTop = 0); if (innerWidth <= 760) scrollTo(0, 0); $('#list [aria-current=true]').scrollIntoView({ block: 'nearest' });
+}
+const step = n => go(all[all.indexOf(d) + n]);
+document.addEventListener('keydown', e => { // חצים עוברים דוגמה, חוץ מבזמן הקלדה או האזנה
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || $('#zoom').open || e.target.matches('input:not([type=checkbox]),textarea,select,audio')) return;
+  if (e.key === 'ArrowLeft') step(1); else if (e.key === 'ArrowRight') step(-1);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (b?.dataset.n) go(all.find(x => x.n === b.dataset.n));
+  else if (b?.dataset.step) step(+b.dataset.step);
+  else if (b?.dataset.jump) jump(b.dataset.jump);
+  else if (b?.dataset.act === 'unsay') { if (confirm('למחוק את התגובה?')) say('uncomment', { id: b.dataset.i }); }
+  else if (b?.dataset.act) { if (ACT[b.dataset.act](+b.dataset.i) !== false) { draw(); touch(); } }
+  else if (e.target.matches('#shots img')) { $('#zoom img').src = e.target.src; $('#zoom').showModal(); }
+  else if (e.target.closest('#zoom')) $('#zoom').close();
+});
+/* ---------- מעבר לאתר התמלול: מספרים מוסתרים תמיד, שמות רק בגרסה האנונימית ---------- */
+let anon = false; // איזו גרסה מיוצאת עכשיו
+/* שמות שהם גם מילים רגילות ("הטלפון שלו"). אותם לא מחליפים לבד, רק דרך הרשימה שבדוגמה. ponytail: רשימה ידנית, להוסיף כשנתקלים בשם נוסף */
+const WORDS = new Set('שלו גיל אור חן גל טל שיר בר עדי רון שי שקד נועם רז ים אורי מור הדר נוי עומר אביב לי'.split(' '));
+const wordRe = (a, f) => new RegExp(`(?<![א-תA-Za-z])([ולבכמשה]{0,3})${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![א-תA-Za-z])`, f);
+function hide(x, t, a = anon) {
+  const pairs = !a ? [] : [...x.speakers.filter(s => s.name.trim() && !WORDS.has(s.name.trim())).map(s => [s.name.trim(), `[${s.label}]`]), ...x.mask.filter(m => m.from.trim()).map(m => [m.from.trim(), m.to])].sort((a, b) => b[0].length - a[0].length);
+  let o = String(t ?? '');
+  for (const [a, b] of pairs) o = o.replace(wordRe(a, 'g'), (_, p) => p + b);
+  return o.replace(/(?:\+972|\b0)[\d\s-]{8,12}\d|\d{7,}/g, '[מספר]');
+}
+const named = (x, r) => hide(x, r.text, true) !== hide(x, r.text, false); // נאמר בהקלטה שם. היא מצורפת בכל זאת, לפי בקשה, ורק מוצגת הערה
+function toConv(x) {
+  const h = t => hide(x, t), C = ['#a0652a', '#1f7aad', '#c2347a', '#5b56c9', '#1d8161', '#b8492b', '#7a6a00', '#8a3fa8'], id = i => `m${x.n}x${i}`, day = ISO.test(x.date);
+  return { id: 'ex' + x.n, title: h(`דוגמה ${x.n}: ${x.title}`), group: x.kind === 'קבוצה', date: day ? '' : x.date, context: h([x.relation && `יחסים: ${x.relation}.`, x.context].filter(Boolean).join(' ')), sub: '', ava: '', wall: '', ui: 'he', dark: false, stat: true, me: x.me ?? x.speakers[0].id,
+    people: x.speakers.map((s, i) => ({ id: s.id, name: s.label, color: C[i % 8], ava: '', info: h([!anon && s.name, s.age && `גיל ${s.age}`, s.info].filter(Boolean).join(', ')) })),
+    msgs: x.msgs.map((m, i) => {
+      const r = m.type === 'voice' && x.recs[m.rec], t = !r ? m.text : !r.file ? 'תוכן לא נמסר' : !r.attach ? `סיכום: ${r.summary}` : `תמלול: ${r.text}` + (parseInt(r.dur) ? `\nסיכום: ${r.summary}` : ''); // מדקה ומעלה גם סיכום
+      return { id: id(i), type: m.type, time: m.time && m.time.padStart(5, '0'), date: m.date ?? (day ? x.date : ''), from: m.from, text: h(t), desc: h(m.desc), dur: r ? r.dur : m.dur || '', media: '', reply: m.reply == null ? '' : id(m.reply), note: h(m.note), fwd: !!m.fwd, edited: !!m.edited, tick: 'read', rx: m.rx || [] };
+    }) };
+}
+async function toSite() {
+  const db = await new Promise((ok, no) => { const r = indexedDB.open('wa-transcript', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = (mode, f) => new Promise((ok, no) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); });
+  const old = await run('readonly', s => s.get('state')); await run('readwrite', s => s.put({ convs: all.map(toConv), cur: 'ex' + d.n, fmt: old?.fmt || {} }, 'state')); db.close(); // עיצוב הטבלה שנבחר באתר נשמר
+  localStorage.tour = '1';
+}
+$('#site').onclick = async () => { const w = open('', 'site'); if (timer) await save(); if (failed) return w.close(); await toSite(); w.location = SITE; };
+/* ---------- ייצוא: טבלה, תמונה מדומה ו-Excel לכל דוגמה מאושרת, באותן פונקציות של אתר התמלול ---------- */
+const ages = x => x.speakers.map(s => s.age).filter(Boolean).join(', ');
+async function exportAll(list) {
+  const dir = anon ? ['אנונימי'] : [], send = async (path, body) => { const r = await fetch('/out/' + [...dir, ...path].map(encodeURIComponent).join('/'), { method: 'PUT', body }); if (!r.ok) throw Error('הקובץ לא נשמר: ' + path.at(-1)); };
+  localStorage.tour = '1';
+  const f = document.createElement('iframe'); f.src = SITE; f.title = 'ייצוא'; f.style.cssText = 'position:fixed;inset-block-start:0;inset-inline-start:-9999px;inline-size:1200px;block-size:900px'; document.body.append(f);
+  try {
+    await new Promise((ok, no) => { f.onload = ok; f.onerror = no; }); await new Promise(r => setTimeout(r, 800));
+    const w = f.contentWindow, A = w.eval('({ phoneHTML, tableHTML, buildXlsx, clean, htmlToImage, S })'), html = [], convs = [];
+    for (const [i, x] of list.entries()) {
+      state(`מייצא ${i + 1} מתוך ${list.length}${anon ? ', גרסה אנונימית' : ''}…`);
+      const src = toConv(x), c = A.clean({ convs: [src] }).convs[0], name = `דוגמה ${x.n}`;
+      c.me = src.me; c.msgs.forEach((m, k) => { m.date = src.msgs[k].date; m.time = src.msgs[k].time; }); // האתר משלים תאריך או שעה חסרים, וכאן חסר נשאר חסר
+      const table = A.tableHTML(c);
+      if (/\+972|\d{9}/.test(table.replace(/<[^>]*>/g, ' '))) throw Error(`${name}: נשאר מספר טלפון בטבלה`);
+      const box = f.contentDocument.querySelector('#shot'); box.innerHTML = A.phoneHTML({ ...c, people: c.people.map((p, k) => ({ ...p, name: !anon && x.speakers[k].name || p.name })), msgs: c.msgs.map(m => m.type === 'voice' ? { ...m, text: `🎤 הודעה קולית${m.dur && ` (${m.dur})`}` } : m) }, 'full'); /* בציטוט רואים אורך, כמו בוואטסאפ */ const el = box.firstElementChild; el.querySelectorAll('.sys').forEach(e => e.style.whiteSpace = 'nowrap'); // שהתאריך לא יישבר לשתי שורות בתמונה
+      el.querySelectorAll('.bd').forEach(b => { const t = b.querySelector('.tx'), n = (t?.textContent.match(/\p{Extended_Pictographic}/gu) || []).length; if (n && t.offsetHeight < 30) t.style.whiteSpace = 'pre'; if (n && b.matches('.inl')) b.style.setProperty('--mw', parseFloat(b.style.getPropertyValue('--mw')) + 4 * Math.min(n, 8) + 'px'); }); // אימוג'י רחב יותר בתמונה מוגדלת, ובלי המרווח הוא עולה על השעה
+      const png = await A.htmlToImage.toBlob(el, { pixelRatio: Math.min(3, 15000 / el.offsetHeight), skipFonts: true }); box.innerHTML = ''; if (!png) throw Error(`${name}: התמונה לא נוצרה`);
+      await send([x.n, `${name} - תמונה.png`], png); await send([x.n, `${name} - טבלה.html`], '<!DOCTYPE html><meta charset="utf-8">' + table); await send([x.n, `${name} - טבלה.xlsx`], new Blob([await A.buildXlsx([c])]));
+      for (const r of x.recs) if (r.file) r.attach ? await send([x.n, r.file], await (await fetch(`/media/${x.n}/${encodeURIComponent(r.file)}`)).blob()) : await fetch('/out/' + [...dir, x.n, r.file].map(encodeURIComponent).join('/'), { method: 'DELETE' }); // סימון שבוטל מוריד את ההקלטה גם מהתוצרים
+      convs.push(c); html.push([x, c, table]);
+    }
+    const td = v => `<td style="border:1px solid #b5bdb8;padding:4px 7px;vertical-align:top;text-align:right">${esc(v)}</td>`, H = ['דוגמה', 'תאריך', 'מסגרת', 'יחסים', 'גילאים', 'הקלטות', 'התייחסות מפורשת לאורך'];
+    const sum = `<table dir="rtl" style="border-collapse:collapse;width:100%"><thead><tr>${H.map(h => `<th style="border:1px solid #b5bdb8;padding:5px 7px;background:${A.S.fmt.head};color:#fff">${h}</th>`).join('')}</tr></thead><tbody>${list.map(x => `<tr>${[hide(x, `${x.n}. ${x.title}`), showDate(x.date) || 'לא ידוע', x.kind, hide(x, x.relation), ages(x), x.recs.map(r => r.dur || 'אורך לא נראה').join(', '), x.lengthRef.on ? hide(x, x.lengthRef.quote) : ''].map(td).join('')}</tr>`).join('')}</tbody></table>`;
+    await send(['כל הדוגמאות.html'], `<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>כל הדוגמאות</title><style>body{font-family:David,'Noto Sans Hebrew',Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#000;background:#fff}section{margin-block:36px;padding-block-start:20px;border-block-start:1px solid #ccc}img{display:block;width:300px;height:auto;margin-block:14px}button{font:inherit;padding:6px 12px;margin-block-end:12px;cursor:pointer}@media print{button{display:none}}</style><h1>כל הדוגמאות</h1><section><button>העתקת הטבלה</button><div>${sum}</div></section>${html.map(([x, , t]) => `<section><button>העתקת הטבלה</button><div>${t}</div><img src="${encodeURIComponent(x.dir)}/${encodeURIComponent(`דוגמה ${x.n} - תמונה.png`)}" alt="דוגמה ${x.n}"></section>`).join('')}<script>document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=document.createRange(),s=getSelection();r.selectNodeContents(b.nextElementSibling);s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();b.textContent='הועתק';setTimeout(()=>b.textContent='העתקת הטבלה',1500)}<\/script></html>`);
+    await send(['כל הטבלאות.xlsx'], new Blob([await A.buildXlsx(convs)]));
+  } finally { f.remove(); }
+}
+$('#out').onclick = async () => {
+  if (timer) await save(); if (failed) return; const list = all.filter(x => x.approved), w = list.length && open('', 'out'); if (!list.length) return state('עוד לא אושרה אף דוגמה', true);
+  $('#out').disabled = true;
+  try { for (anon of [false, true]) await exportAll(list); state('הייצוא מוכן בתיקיית תוצרים'); if (w) w.location = '/media/' + encodeURIComponent('תוצרים') + '/' + encodeURIComponent('כל הדוגמאות.html'); } catch (e) { w?.close(); state('הייצוא נעצר. ' + e.message, true); } finally { anon = false; $('#out').disabled = false; }
+};
+/* בדיקה עצמית */
+{ const x = { speakers: [{ name: 'דן', label: "דובר א'" }, { name: 'שלו', label: "דובר ב'" }], mask: [{ from: 'נחמיה', to: '[שם]' }] }, t = 'לדן ולנחמיה, הטלפון שלו, ברוך, 050-0000000 +972 50-000-0000';
+  console.assert(hide(x, t, true) === "ל[דובר א'] ול[שם], הטלפון שלו, ברוך, [מספר] [מספר]" && hide(x, t, false) === 'לדן ולנחמיה, הטלפון שלו, ברוך, [מספר] [מספר]', 'הסתרה נכשלה');
+  console.assert(readDate('22.8.2025') === '2025-08-22' && showDate('2025-08-22') === '22.8.2025' && ['אוגוסט 2026', '31.2.2026', '8.2026'].every(t => readDate(t) === t), 'תאריך'); }
+{ const c = [], m = merge({ rev: 1, a: 'א', b: 'ב', l: [{ t: 1, u: 1 }], z: 'ז' }, { rev: 1, a: 'א1', b: 'ב', l: [{ t: 2, u: 1 }], z: 'שלי' }, { rev: 2, a: 'א', b: 'ב2', l: [{ t: 1, u: 3 }], z: 'שלך' }, c);
+  console.assert(JSON.stringify([m, c]) === '[{"rev":2,"a":"א1","b":"ב2","l":[{"t":2,"u":3}],"z":"שלך"},[["z","שלי"]]]', 'מיזוג'); }
+/* ---------- כניסה, ובדיקה כל חצי דקה אם מישהו שמר משהו ---------- */
+const gate = (h, p) => { $('#gate').hidden = !h; $('#gate h1').textContent = h || ''; $('#gate p').textContent = p || ''; };
+const DENY = ['הדף הזה נפתח רק עם קישור אישי', 'פותחים את הקישור שקיבלת מבעל המאגר. אם פתחת אותו וזה מה שמופיע, צריך לבקש קישור חדש.'];
+async function poll() {
+  if (busy || document.hidden) return; const j = await api.sync(Object.fromEntries(all.map(x => [x.n, x.sig]))).catch(() => 0);
+  if (j.status === 401) return gate(...DENY); if (j.status !== 200 || busy) return;
+  for (const t of j.all) if (t.rev >= base[t.n].rev) take(t); marks(); if (dirty.size && !timer) timer = setTimeout(save, 0);
+}
+(async () => {
+  if (!LOCAL) { $('#out').hidden = true; gate('טוען את המאגר…', ''); }
+  const j = await api.sync({}); if (j.status === 401) return gate(...DENY); if (j.status !== 200) throw Error(j.error);
+  all = j.all; me = j.me || ''; for (const x of all) base[x.n] = structuredClone(x); if (!LOCAL && !store('corpusSeen')) { for (const x of all) seen[x.n] = lastBy(x); store('corpusSeen', JSON.stringify(seen)); }
+  d = all.find(x => '#' + x.n === location.hash) || all[0]; gate(); draw(); state('נשמר'); if (me) document.title = `מאגר ההקלטות (${me})`;
+  if (!LOCAL) { setInterval(poll, 30000); addEventListener('visibilitychange', poll); }
+})().catch(e => { state('הנתונים לא נטענו', true); if (!LOCAL) gate('המאגר לא נטען', 'כדאי לבדוק את החיבור ולרענן את הדף. ' + (e.message || '')); });
+</script>
+</body>
+</html>
