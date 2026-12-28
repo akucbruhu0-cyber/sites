@@ -57,33 +57,24 @@ input,textarea,select{font-size:16px}}
 <nav id="list" aria-label="דוגמאות"></nav>
 <div class="col" id="shots"></div><main class="col" id="mid"></main><aside class="col" id="side" aria-label="פרטי הדוגמה"></aside>
 <dialog id="zoom"><img alt=""></dialog><div id="gate" hidden><h1></h1><p></p></div>
+<script src="../digital-hebrew-whatsapp-transcription-tool/corpus.js?v=2"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 let all = [], d, timer = 0, busy = false, failed = false, me = '';
 /* ---------- שני מצבים לאותו קובץ: במחשב מול server.py, ובאתר המשותף מול הסקריפט שבדרייב. בלי קישור אישי אין גישה ---------- */
 const LOCAL = location.port === '8765', SITE = '../digital-hebrew-whatsapp-transcription-tool/';
-const store = (k, v) => { try { return v === undefined ? localStorage[k] : localStorage[k] = v; } catch { return ''; } };
-{ const k = /^#k=([\w-]+~\w+)$/.exec(location.hash); if (k) { store('corpusLink', k[1]); history.replaceState(0, '', location.pathname); } } // הקוד לא נשאר בשורת הכתובת
-async function call(op, args) {
-  const [id, code] = (store('corpusLink') || '').split('~'); if (!code) return { status: 401 };
-  const r = await fetch(`https://script.google.com/macros/s/${id}/exec`, { method: 'POST', credentials: 'omit', body: JSON.stringify({ code, op, ...args }) }); return r.json();
-}
-const files = new Map(), url = (n, f) => `/media/${n}/${encodeURIComponent(f)}`;
+if (!LOCAL && location.search === '?shared') location.replace(SITE + '?shared'); // קישור אישי פותח את אתר התמלול. הכתובת בלי קישור נשארת לפרטי הקטלוג
+const { ISO, readDate, call, mem: store } = CORPUS;
+const url = (n, f) => `/media/${n}/${encodeURIComponent(f)}`;
 const api = LOCAL ? {
   sync: async () => ({ status: 200, all: await (await fetch('/api/examples')).json() }),
   save: async (n, x) => { const r = await fetch('/api/' + n, { method: 'PUT', body: x }); return { ...await r.json(), status: r.status }; },
   media: async (n, f) => url(n, f)
 } : {
-  sync: async known => { // בכניסה ארבע בקשות במקביל, אחר כך אחת
-    if (Object.keys(known).length) return call('sync', { known });
-    const p = await Promise.all([0, 1, 2, 3].map(part => call('sync', { part }))), bad = p.find(j => j.status !== 200); return bad || { ...p[0], all: p.flatMap(j => j.all).sort((a, b) => a.n - b.n) };
-  },
+  sync: CORPUS.sync,
   save: (n, x) => call('save', { n, d: JSON.parse(x) }),
-  media(n, f) { // כל קובץ יורד פעם אחת ונשאר בזיכרון של הדף בלבד
-    const k = url(n, f); if (!files.has(k)) { const p = call('file', { n, name: f }).then(j => { if (j.status !== 200) throw Error(j.error); return URL.createObjectURL(new Blob([Uint8Array.from(atob(j.b64), c => c.charCodeAt(0))], { type: j.type })); }); p.catch(() => files.delete(k)); files.set(k, p); }
-    return files.get(k);
-  }
+  media: CORPUS.file
 };
 function fill() { // תמונות והקלטות נטענות אחרי הציור
   const n = d.n;
@@ -114,8 +105,7 @@ function jump(p) {
 }
 /* ---------- ציור ---------- */
 /* שדה תאריך רגיל מוחק בשקט תאריך בלי יום. לכן כאן טקסט: יום מלא נשמר כ-ISO, וכל השאר ("אוגוסט 2026") כמו שנכתב */
-const ISO = /^\d{4}-\d\d-\d\d$/, showDate = v => ISO.test(v) ? v.split('-').reverse().map(Number).join('.') : v;
-function readDate(t) { const m = /^(\d{1,2})[./-](\d{1,2})[./-](20\d\d)$/.exec(t = t.trim()), v = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; return v && !isNaN(Date.parse(v)) && new Date(v).getUTCDate() === +m[1] ? v : t; }
+const showDate = v => ISO.test(v) ? v.split('-').reverse().map(Number).join('.') : v;
 const inp = (l, p, x = '') => `<label class="f"><span>${l}</span><input data-p="${p}" value="${esc(at(p))}" ${x}></label>`;
 const area = (l, p, x = '') => `<label class="f"><span>${l}</span><textarea data-p="${p}" ${x}>${esc(at(p))}</textarea></label>`;
 const sel = (p, list, l) => `<select data-p="${p}" aria-label="${l}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === at(p) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
@@ -250,32 +240,15 @@ document.addEventListener('click', async e => {
 });
 /* ---------- מעבר לאתר התמלול: מספרים מוסתרים תמיד, שמות רק בגרסה האנונימית ---------- */
 let anon = false; // איזו גרסה מיוצאת עכשיו
-/* שמות שהם גם מילים רגילות ("הטלפון שלו"). אותם לא מחליפים לבד, רק דרך הרשימה שבדוגמה. ponytail: רשימה ידנית, להוסיף כשנתקלים בשם נוסף */
-const WORDS = new Set('שלו גיל אור חן גל טל שיר בר עדי רון שי שקד נועם רז ים אורי מור הדר נוי עומר אביב לי'.split(' '));
-const wordRe = (a, f) => new RegExp(`(?<![א-תA-Za-z])([ולבכמשה]{0,3})${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![א-תA-Za-z])`, f);
-function hide(x, t, a = anon) {
-  const pairs = !a ? [] : [...x.speakers.filter(s => s.name.trim() && !WORDS.has(s.name.trim())).map(s => [s.name.trim(), `[${s.label}]`]), ...x.mask.filter(m => m.from.trim()).map(m => [m.from.trim(), m.to])].sort((a, b) => b[0].length - a[0].length);
-  let o = String(t ?? '');
-  for (const [a, b] of pairs) o = o.replace(wordRe(a, 'g'), (_, p) => p + b);
-  return o.replace(/(?:\+972|\b0)[\d\s-]{8,12}\d|\d{7,}/g, '[מספר]');
-}
+const hide = (x, t, a = anon) => CORPUS.hide(x, t, a), toConv = x => CORPUS.toConv(x, anon); // באותו קובץ של אתר התמלול
 const named = (x, r) => hide(x, r.text, true) !== hide(x, r.text, false); // נאמר בהקלטה שם. היא מצורפת בכל זאת, לפי בקשה, ורק מוצגת הערה
-function toConv(x) {
-  const h = t => hide(x, t), C = ['#a0652a', '#1f7aad', '#c2347a', '#5b56c9', '#1d8161', '#b8492b', '#7a6a00', '#8a3fa8'], id = i => `m${x.n}x${i}`, day = ISO.test(x.date);
-  return { id: 'ex' + x.n, title: h(`דוגמה ${x.n}: ${x.title}`), group: x.kind === 'קבוצה', date: day ? '' : x.date, context: h([x.relation && `יחסים: ${x.relation}.`, x.context].filter(Boolean).join(' ')), sub: '', ava: '', wall: '', ui: 'he', dark: false, stat: true, me: x.me ?? x.speakers[0].id,
-    people: x.speakers.map((s, i) => ({ id: s.id, name: s.label, color: C[i % 8], ava: '', info: h([!anon && s.name, s.age && `גיל ${s.age}`, s.info].filter(Boolean).join(', ')) })),
-    msgs: x.msgs.map((m, i) => {
-      const r = m.type === 'voice' && x.recs[m.rec], t = !r ? m.text : !r.file ? 'תוכן לא נמסר' : !r.attach ? `סיכום: ${r.summary}` : `תמלול: ${r.text}` + (parseInt(r.dur) ? `\nסיכום: ${r.summary}` : ''); // מדקה ומעלה גם סיכום
-      return { id: id(i), type: m.type, time: m.time && m.time.padStart(5, '0'), date: m.date ?? (day ? x.date : ''), from: m.from, text: h(t), desc: h(m.desc), dur: r ? r.dur : m.dur || '', media: '', reply: m.reply == null ? '' : id(m.reply), note: h(m.note), fwd: !!m.fwd, edited: !!m.edited, tick: 'read', rx: m.rx || [] };
-    }) };
-}
 async function toSite() {
   const db = await new Promise((ok, no) => { const r = indexedDB.open('wa-transcript', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const run = (mode, f) => new Promise((ok, no) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r.result); t.onerror = () => no(t.error); });
   const old = await run('readonly', s => s.get('state')); await run('readwrite', s => s.put({ convs: all.map(toConv), cur: 'ex' + d.n, fmt: old?.fmt || {} }, 'state')); db.close(); // עיצוב הטבלה שנבחר באתר נשמר
   localStorage.tour = '1';
 }
-$('#site').onclick = async () => { const w = open('', 'site'); if (timer) await save(); if (failed) return w.close(); await toSite(); w.location = SITE; };
+$('#site').onclick = async () => { const w = open('', 'site'); if (timer) await save(); if (failed) return w.close(); if (!LOCAL) return void (w.location = SITE + '?shared=' + d.n); await toSite(); w.location = SITE; };
 /* ---------- ייצוא: טבלה, תמונה מדומה ו-Excel לכל דוגמה מאושרת, באותן פונקציות של אתר התמלול ---------- */
 const ages = x => x.speakers.map(s => s.age).filter(Boolean).join(', ');
 async function exportAll(list) {
