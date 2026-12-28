@@ -75,7 +75,10 @@ const api = LOCAL ? {
   save: async (n, x) => { const r = await fetch('/api/' + n, { method: 'PUT', body: x }); return { ...await r.json(), status: r.status }; },
   media: async (n, f) => url(n, f)
 } : {
-  sync: known => call('sync', { known }),
+  sync: async known => { // בכניסה ארבע בקשות במקביל, אחר כך אחת
+    if (Object.keys(known).length) return call('sync', { known });
+    const p = await Promise.all([0, 1, 2, 3].map(part => call('sync', { part }))), bad = p.find(j => j.status !== 200); return bad || { ...p[0], all: p.flatMap(j => j.all).sort((a, b) => a.n - b.n) };
+  },
   save: (n, x) => call('save', { n, d: JSON.parse(x) }),
   media(n, f) { // כל קובץ יורד פעם אחת ונשאר בזיכרון של הדף בלבד
     const k = url(n, f); if (!files.has(k)) { const p = call('file', { n, name: f }).then(j => { if (j.status !== 200) throw Error(j.error); return URL.createObjectURL(new Blob([Uint8Array.from(atob(j.b64), c => c.charCodeAt(0))], { type: j.type })); }); p.catch(() => files.delete(k)); files.set(k, p); }
