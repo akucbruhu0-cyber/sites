@@ -378,4 +378,4 @@ dialog[open]::backdrop{opacity:1}
 .goto{display:block;margin:0 6px 10px;font-size:13px}
 [data-shared] #convs{max-block-size:max(276px,46vh)}
 /* תמלולים ארוכים: עמודת התוכן רחבה יותר על חשבון השאר */
-[data-shared] #grid{th:nth-child(3){inline-size:80px}th:nth-child(6){inline-size:48px}th:nth-child(7){inline-size:62px}th:nth-child(8){inline-size:78px}audio{min-inline-size:0}}
+[data-shared] #grid{.dur::placeholder{color:transparent}th:nth-child(6){inline-size:48px}th:nth-child(7){inline-size:62px}th:nth-child(8){inline-size:78px}audio{min-inline-size:0}}
