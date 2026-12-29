@@ -652,7 +652,7 @@ body {
   font-weight: 700;
 }
 
-.quiz-title .red-word {
+.red-word {
   color: var(--doc-verb);
 }
 
