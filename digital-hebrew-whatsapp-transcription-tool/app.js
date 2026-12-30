@@ -103,9 +103,9 @@ async function store(val) {
   return new Promise((ok, no) => { const t = d.transaction('kv', val ? 'readwrite' : 'readonly'), o = t.objectStore('kv'), r = val ? o.put(val, 'state') : o.get('state'); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 }
 let saveT = 0;
-const flush = () => { clearTimeout(saveT); saveT = 0; if (window.SH) return SH.push(); return store(S).catch(() => toast('השמירה האוטומטית נכשלה. כדאי ללחוץ על "שמירת גיבוי".')); };
+const flush = () => { clearTimeout(saveT); saveT = 0; return store(S).catch(() => toast('השמירה האוטומטית נכשלה. כדאי ללחוץ על "שמירת גיבוי".')); };
 /* ponytail: כל השיחות נשמרות יחד. אם זה יכביד עם מאות תמונות, לשמור כל שיחה במפתח משלה */
-function keep() { clearTimeout(saveT); saveT = setTimeout(flush, window.SH ? 1500 : 400); }
+function keep() { clearTimeout(saveT); saveT = setTimeout(flush, 400); }
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveT) flush(); });
 
 /* ---------- אייקונים ---------- */
@@ -240,7 +240,6 @@ function drawGrid() {
       <td><textarea rows="1" dir="auto" ${F('note', 'הערת חוקר')}>${esc(m.note)}</textarea></td>${acts}</tr>`;
   }).join('')}</tbody></table>`;
   document.querySelectorAll('#grid textarea').forEach(grow);
-  if (window.SH) SH.grid();
 }
 /* דפדפנים בלי field-sizing: מתאימים את גובה התא ידנית */
 const grow = t => { if (!CSS.supports('field-sizing', 'content')) { t.style.height = 0; t.style.height = t.scrollHeight + 'px'; } };
@@ -296,7 +295,6 @@ function drawBar() {
   $('#todo').hidden = !miss; $('#todo').textContent = miss === 1 ? 'קובץ אחד בלי תיאור' : `${miss} קבצים בלי תיאור`;
   $('#undo').disabled = !H.u.length; $('#redo').disabled = !H.r.length;
   $('#convs').innerHTML = S.convs.map(x => `<button data-act="open" data-c="${x.id}" aria-current="${x === c}"><b>${esc(x.title || 'ללא כותרת')}</b><span>${esc([x.group ? 'קבוצה' : 'פרטית', count(n(x)), dt(x)].filter(Boolean).join(' · '))}</span></button>`).join('');
-  if (window.SH) SH.list();
 }
 function drawPanel() {
   const c = cur();
@@ -318,7 +316,6 @@ function drawPanel() {
     ${inp('מתחת לשם', 'c', 'sub', c.sub, 'placeholder="נראה לאחרונה ב-20:28"')}
     ${chk('שעון וסוללה', 'c', 'stat', c.stat)}
     <div class="r">${c.group ? '<button class="link" data-act="cava">תמונת קבוצה</button>' : ''}<button class="link" data-act="wall">תמונת רקע</button>${c.wall ? '<button class="link" data-act="noWall">הסרה</button>' : ''}</div></div>`;
-  if (window.SH) SH.panel();
 }
 function drawFmt() {
   const f = S.fmt;
@@ -471,7 +468,6 @@ async function addParsed(c, list, at, files = {}) {
 }
 let imp = null;
 async function importFile(f) {
-  if (window.SH) return toast('ייבוא שיחה אפשרי רק באתר הרגיל, לא במאגר המשותף.');
   try {
     const files = /\.zip$/i.test(f.name) ? await unzip(f) : {}, key = Object.keys(files).find(k => /^_chat\.txt$/i.test(k)) || Object.keys(files).find(k => /\.txt$/i.test(k)), t = key ? await files[key]() : f, list = parseChat(await t.text());
     if (!list.length) throw 0;
@@ -747,7 +743,7 @@ document.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (
 
 for (const [q, i] of [['#side', 'side'], ['#undo', 'undo'], ['#redo', 'redo'], ['#help', 'help'], ['[data-act=closeOut]', 'close'], ['[data-act=emoText]', 'smile'], ['[data-act=sendFile]', 'clip']]) $(q).innerHTML = I[i];
 (async () => {
-  if (window.SH) S = await SH.load(); else try { S = clean(await store()); } catch { S = null; }
+  try { S = clean(await store()); } catch { S = null; }
   S ||= { convs: [example()], cur: '', fmt: { ...DEF } };
   let open = !drawer(); try { if (open) open = localStorage.side !== '0'; } catch { /* מצב פרטי */ }
   setSide(open); addEventListener('resize', () => { if (drawer()) $('#app').dataset.side === 'open' && !$('#panel').contains(document.activeElement) && setSide(false); if ($('#tour').open) tourStep(tourAt); });

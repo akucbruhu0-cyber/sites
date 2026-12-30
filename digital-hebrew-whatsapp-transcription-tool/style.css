@@ -364,18 +364,3 @@ dialog[open]::backdrop{opacity:1}
   #print figure{margin:0;break-before:page}
   #print figure.solo{break-before:auto}
 }
-
-/* ---------- המאגר המשותף (רק עם קישור אישי) ---------- */
-#sync{font-size:12.5px;color:var(--mute);white-space:nowrap}#sync.bad{color:var(--bad,#c0392b);font-weight:600;white-space:normal}
-[data-shared] :is([data-act=imp],[data-act=newConv],[data-act=delConv],[data-act=restore]){display:none}
-[data-shared] #grid audio{display:block;inline-size:100%;min-inline-size:180px;block-size:34px;margin-block-end:4px}
-#convs .new b::before{content:'';display:inline-block;inline-size:7px;block-size:7px;border-radius:50%;background:#d33;margin-inline-end:6px;vertical-align:middle}
-.shots{display:flex;gap:6px;padding:8px;overflow-x:auto}.shots button{padding:0;background:none;flex:1 0 45%;max-inline-size:100%;cursor:zoom-in}.shots img{display:block;inline-size:100%;min-block-size:60px;max-block-size:220px;object-fit:cover;object-position:top;border-radius:7px}
-#zoom{overflow:auto;border-radius:12px;cursor:zoom-out}#zoom img{display:block;max-inline-size:min(92vw,560px)}
-.say{padding:8px 11px}.say small{display:flex;gap:6px;align-items:baseline;color:var(--mute);font-size:12px}.say small button{margin-inline-start:auto;font-size:12px;padding:0}.say p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.45}.say textarea{inline-size:100%;margin-block-end:6px;resize:vertical}
-#gate{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:24px;background:var(--bg)}#gate[hidden]{display:none}#gate h1{font-size:20px}#gate p{color:var(--mute);max-inline-size:420px}
-@media print{#gate,#zoom{display:none!important}}
-.goto{display:block;margin:0 6px 10px;font-size:13px}
-[data-shared] #convs{max-block-size:max(276px,46vh)}
-/* תמלולים ארוכים: עמודת התוכן רחבה יותר על חשבון השאר */
-[data-shared] #grid{.dur::placeholder{color:transparent}th:nth-child(6){inline-size:48px}th:nth-child(7){inline-size:62px}th:nth-child(8){inline-size:78px}audio{min-inline-size:0}}

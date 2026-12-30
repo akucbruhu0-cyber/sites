@@ -1,6 +1,6 @@
 'use strict';
-/* המאגר המשותף בתוך אתר התמלול. פועל רק בכתובת שמסתיימת ב־?shared ועם קישור אישי. בלי זה האתר עובד כרגיל, והשיחות הפרטיות של הדפדפן לא מעורבות כאן */
-window.SH = new URLSearchParams(location.search).has('shared') && (() => {
+/* אתר המאגר: אתר התמלול בכתובת נפרדת, מחובר למאגר ונפתח רק עם קישור אישי. השיחות הפרטיות של הדפדפן לא מעורבות כאן */
+window.SH = (() => {
   const { toConv, fromConv, ids, merge, call, sync, file, mem } = CORPUS, J = JSON.stringify, at = {}; // לכל דוגמה: x הקובץ שבדרייב, b השיחה כפי שנטענה ממנו
   const n = c => c.id.slice(2), conv = k => S.convs.find(c => c.id === 'ex' + k), drafts = {}, seen = JSON.parse(mem('corpusSeen') || '{}');
   let me = '', busy = false, again = false, timer = 0, ready = false, shown = '';
@@ -12,12 +12,12 @@ window.SH = new URLSearchParams(location.search).has('shared') && (() => {
   const solid = (c, b) => ({ ...c, msgs: c.msgs.filter(m => !blank(m) || b.msgs.some(o => o.id === m.id)) });
   const dirty = () => S.convs.filter(c => J(solid(c, at[n(c)].b)) !== J(at[n(c)].b));
 
-  function gate(h, p, link) { const d = $('#gate') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'gate' })); d.hidden = !h; d.innerHTML = `<h1>${esc(h)}</h1><p>${esc(p)}</p>${link ? '<a href="./">לאתר התמלול הרגיל</a>' : ''}`; }
-  const deny = () => gate('המאגר נפתח רק עם קישור אישי', 'פותחים את הקישור שקיבלת מבעל המאגר. אם פתחת אותו וזה מה שמופיע, צריך לבקש קישור חדש.', true);
+  function gate(h, p) { const d = $('#gate') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'gate' })); d.hidden = !h; d.innerHTML = `<h1>${esc(h)}</h1><p>${esc(p)}</p>`; }
+  const deny = () => gate('המאגר נפתח רק עם קישור אישי', 'פותחים את הקישור שקיבלת מבעל המאגר. אם פתחת אותו וזה מה שמופיע, צריך לבקש קישור חדש.');
 
   async function load() {
     document.documentElement.dataset.shared = ''; gate('טוען את הדוגמאות…', 'בכניסה ראשונה זה לוקח כמה שניות.'); $('.ttl').insertAdjacentHTML('afterend', '<span id="sync" role="status"></span>');
-    const j = await sync().catch(e => ({ error: 'אין חיבור' })); if (j.status !== 200) { j.status === 401 ? deny() : gate('המאגר לא נטען', `כדאי לרענן את הדף. ${j.error || ''}`, true); return new Promise(() => {}); }
+    const j = await sync().catch(e => ({ error: 'אין חיבור' })); if (j.status !== 200) { j.status === 401 ? deny() : gate('המאגר לא נטען', `כדאי לרענן את הדף. ${j.error || ''}`); return new Promise(() => {}); }
     me = j.me; for (const x of j.all) at[x.n] = { x, b: render(x) };
     if (!mem('corpusSeen')) { for (const x of j.all) seen[x.n] = news(x); mem('corpusSeen', J(seen)); }
     let fmt = {}; try { fmt = JSON.parse(mem('corpusFmt') || '{}'); } catch { /* עיצוב ברירת מחדל */ }
@@ -97,5 +97,3 @@ window.SH = new URLSearchParams(location.search).has('shared') && (() => {
   function zoom(b) { const s = b.querySelector('img').src; if (!s) return; let d = $('#zoom'); if (!d) { d = document.body.appendChild(Object.assign(document.createElement('dialog'), { id: 'zoom' })); d.setAttribute('aria-label', 'הצילום המקורי'); d.onclick = () => d.close(); } d.innerHTML = '<img alt="הצילום המקורי">'; d.firstChild.src = s; d.showModal(); }
   return { load, push, panel, list, grid, at, poll };
 })();
-/* מי שכבר נכנס פעם עם קישור אישי מגיע למאגר גם מהכתובת הרגילה */
-document.querySelector('#convs').insertAdjacentHTML('beforebegin', SH ? '<a class="link goto" href="./">לשיחות הפרטיות שלי באתר הרגיל</a>' : CORPUS.mem('corpusLink') ? '<a class="link goto" href="?shared">פתיחת מאגר ההקלטות המשותף</a>' : '');

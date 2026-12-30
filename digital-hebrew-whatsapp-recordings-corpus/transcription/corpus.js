@@ -88,7 +88,7 @@ const CORPUS = (() => {
 
   /* ---------- הקישור האישי והסקריפט שבדרייב ---------- */
   const mem = (k, v) => { try { return v === undefined ? localStorage[k] : localStorage[k] = v; } catch { return ''; } };
-  const k = /^#k=([\w-]+~\w+)$/.exec(globalThis.location?.hash || ''); if (k) { mem('corpusLink', k[1]); history.replaceState(0, '', location.pathname + '?shared'); } // הקוד לא נשאר בשורת הכתובת
+  const k = /^#k=([\w-]+~\w+)$/.exec(globalThis.location?.hash || ''); if (k) { mem('corpusLink', k[1]); history.replaceState(0, '', location.pathname); } // הקוד לא נשאר בשורת הכתובת
   globalThis.addEventListener?.('hashchange', () => /^#k=/.test(location.hash) && location.reload()); // קישור שהודבק בלשונית שכבר פתוחה
   async function call(op, args) {
     const [id, code] = (mem('corpusLink') || '').split('~'); if (!code) return { status: 401 };

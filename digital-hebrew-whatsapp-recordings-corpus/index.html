@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
 <title>מאגר ההקלטות</title>
-<link rel="stylesheet" href="../digital-hebrew-whatsapp-transcription-tool/style.css">
+<link rel="stylesheet" href="transcription/style.css?v=1798618886">
 <style>
 body{display:grid;grid-template:auto minmax(0,1fr)/76px minmax(260px,24vw) minmax(0,1fr) 316px;block-size:100dvh;overflow:hidden}
 header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px;border-block-end:1px solid var(--line)}
@@ -57,13 +57,13 @@ input,textarea,select{font-size:16px}}
 <nav id="list" aria-label="דוגמאות"></nav>
 <div class="col" id="shots"></div><main class="col" id="mid"></main><aside class="col" id="side" aria-label="פרטי הדוגמה"></aside>
 <dialog id="zoom"><img alt=""></dialog><div id="gate" hidden><h1></h1><p></p></div>
-<script src="../digital-hebrew-whatsapp-transcription-tool/corpus.js?v=2"></script>
+<script src="transcription/corpus.js?v=1798618886"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 let all = [], d, timer = 0, busy = false, failed = false, me = '';
 /* ---------- שני מצבים לאותו קובץ: במחשב מול server.py, ובאתר המשותף מול הסקריפט שבדרייב. בלי קישור אישי אין גישה ---------- */
-const LOCAL = location.port === '8765', SITE = '../digital-hebrew-whatsapp-transcription-tool/';
+const LOCAL = location.port === '8765', SITE = 'transcription/';
 if (!LOCAL && location.search === '?shared') location.replace(SITE + '?shared'); // קישור אישי פותח את אתר התמלול. הכתובת בלי קישור נשארת לפרטי הקטלוג
 const { ISO, readDate, call, mem: store } = CORPUS;
 const url = (n, f) => `/media/${n}/${encodeURIComponent(f)}`;
