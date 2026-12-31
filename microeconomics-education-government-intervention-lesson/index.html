@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כשהממשלה נכנסת לשוק</title>
+<meta name="description" content="שיעור השלמה במיקרו כלכלה: מס, סובסידיה, מחיר מקסימום ומחיר מינימום, בחצי שעה.">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <button class="home" type="button" data-go="0">כל הפרקים</button>
+  <p class="where" aria-live="polite"></p>
+  <nav class="steps" aria-label="התקדמות בשיעור"></nav>
+</header>
+
+<main>
+
+<section data-title="כשהממשלה נכנסת לשוק" data-min="1">
+  <div class="hero">
+    <div>
+      <h1 tabindex="-1">כשהממשלה נכנסת לשוק</h1>
+      <p class="lead">ממשלה שרוצה לשנות מה שקורה בשוק יכולה לעשות אחד משני דברים: לקבוע מחיר, או להזיז את עקומת ההיצע. כל השיעור הוא שתי הדרכים האלה, והשילוב ביניהן.</p>
+      <button class="next" type="button" data-go="1">להתחיל</button>
+    </div>
+    <div class="stage">
+      <div data-live="map"></div>
+      <figure class="board" data-board="map"></figure>
+      <div class="chat" aria-live="polite"></div>
+    </div>
+  </div>
+  <h2>חצי שעה, שבעה פרקים</h2>
+  <ol class="toc"></ol>
+</section>
+
+<section data-title="איך נקבע מחיר" data-min="4">
+  <h1 tabindex="-1">איך נקבע מחיר</h1>
+  <p class="lead">לפני שהממשלה מתערבת, צריך לדעת מה השוק עושה לבד.</p>
+  <dl>
+    <dt>שוק</dt><dd>המפגש בין מי שרוצה לקנות מוצר לבין מי שרוצה למכור אותו.</dd>
+    <dt>ביקוש, {D}</dt><dd>כמה יחידות הקונים רוצים בכל מחיר. המחיר עולה, רוצים פחות.</dd>
+    <dt>היצע, {S}</dt><dd>כמה יחידות היצרנים מוכנים למכור בכל מחיר. המחיר עולה, מציעים יותר.</dd>
+    <dt>שיווי משקל</dt><dd>המחיר שבו שתי הכמויות שוות. מסמנים אותו {P0}, ואת הכמות {q0}.</dd>
+  </dl>
+  <div data-video="eq" data-label="איך השוק מגיע לשיווי משקל"></div>
+
+  <h2>להזיז את המחיר</h2>
+  <div class="pair">
+    <figure class="board" data-board="market"></figure>
+    <div data-live="market"></div>
+  </div>
+  <div data-rows="surplus"></div>
+
+  <h2>לאורך העקומה, או העקומה עצמה</h2>
+  <p>כשהמחיר משתנה, זזים <strong>לאורך</strong> העקומה. המרצה קוראת לזה "שינוי על". כשמשהו אחר משתנה, העקומה <strong>כולה</strong> זזה. זה "שינוי של".</p>
+  <dl>
+    <dt>מה מזיז את הביקוש</dt><dd>ההכנסה של הקונים, הטעם שלהם, והמחירים של מוצרים אחרים.</dd>
+    <dt>מה מזיז את ההיצע</dt><dd>הטכנולוגיה, המחיר של חומרי הגלם, והמחיר של גורמי הייצור. במילים אחרות: כל מה שמשנה את העלות ליצרן.</dd>
+  </dl>
+  <div data-rows="shift"></div>
+</section>
+
+<section data-title="מחיר כפול כמות" data-min="4">
+  <h1 tabindex="-1">מחיר כפול כמות</h1>
+  <p class="lead">בגרף, מחיר כפול כמות הוא שטח של מלבן. כל הטבלאות של המרצה שואלות על מלבנים כאלה.</p>
+  <dl>
+    <dt>הוצאות הצרכנים</dt><dd>המחיר שהצרכן <strong>משלם</strong> כפול הכמות.</dd>
+    <dt>פדיון היצרנים</dt><dd>המחיר שהיצרן <strong>מקבל</strong> כפול הכמות.</dd>
+    <dt>רווח</dt><dd>הפדיון פחות הוצאות הייצור. פדיון הוא עוד לא רווח.</dd>
+  </dl>
+  <p>בלי ממשלה, המחיר שהצרכן משלם הוא המחיר שהיצרן מקבל, ולכן ההוצאות שוות לפדיון. ברגע שהממשלה נכנסת, אלה שני מחירים שונים.</p>
+  <div data-number="revenue"></div>
+  <div data-choice="profit"></div>
+
+  <h2>גמישות: כמה הקונים מגיבים</h2>
+  <p>גמישות הביקוש, {η}, היא אחוז השינוי בכמות חלקי אחוז השינוי במחיר. מתעלמים מסימן המינוס.</p>
+  <dl>
+    <dt>ביקוש קשיח, {η &lt; 1}</dt><dd>הקונים כמעט לא מגיבים. אין להם תחליף, כמו באינסולין.</dd>
+    <dt>גמישות יחידתית, {η = 1}</dt><dd>השינוי בכמות מקזז בדיוק את השינוי במחיר. למשל, תקציב קבוע של 300 ש״ח בחודש לסרטים.</dd>
+    <dt>ביקוש גמיש, {η &gt; 1}</dt><dd>הקונים מגיבים חזק. יש הרבה תחליפים.</dd>
+  </dl>
+  <div class="pair">
+    <figure class="board" data-board="spend"></figure>
+    <div data-live="spend"></div>
+  </div>
+  <div data-rows="spending"></div>
+  <p class="aside">זאת הסיבה שבשורה של הוצאות הצרכנים המרצה כתבה סימן שאלה. בלי לדעת מה הגמישות, אי אפשר לדעת אם ההוצאות עלו או ירדו.</p>
+</section>
+
+<section data-title="הממשלה קובעת מחיר" data-min="3">
+  <h1 tabindex="-1">הממשלה קובעת מחיר</h1>
+  <p class="lead">זו הדרך הראשונה. העקומות לא זזות. הממשלה מקבעת מחיר שהשוק לא היה מגיע אליו לבד, ולכן נוצר עודף.</p>
+  <dl>
+    <dt>מחיר מקסימום</dt><dd>אסור למכור ביותר ממנו. הוא נמצא <strong>מתחת</strong> לשיווי המשקל, ונוצר עודף ביקוש. המטרה היא צדק: שגם למי שאין לו יהיה לחם.</dd>
+    <dt>מחיר מינימום</dt><dd>אסור למכור בפחות ממנו. הוא נמצא <strong>מעל</strong> שיווי המשקל, ונוצר עודף היצע. המטרה היא להגן על היצרנים, למשל של ביצים או עגבניות. הממשלה קונה את העודף.</dd>
+    <dt>שכר מינימום</dt><dd>מחיר מינימום בשוק העבודה. המחיר הוא השכר, {W}, והכמות היא מספר העובדים, {L}. עודף ההיצע הוא אבטלה.</dd>
+  </dl>
+  <p class="aside">המלכודת: "מקסימום" נשמע גבוה, אבל הקו שלו <strong>למטה</strong>. "מינימום" נשמע נמוך, אבל הקו שלו <strong>למעלה</strong>.</p>
+  <div class="pair">
+    <figure class="board" data-board="fixed"></figure>
+    <div data-live="fixed"></div>
+  </div>
+  <p class="source">לגרפים האלה לא היה צילום לוח. שחזרתי אותם מההסבר של המרצה בתמלול.</p>
+  <div data-choice="uselessCap"></div>
+  <div data-number="surplusBuy"></div>
+  <div data-choice="wage"></div>
+</section>
+
+<section data-title="מס על המוצר" data-min="5">
+  <h1 tabindex="-1">מס על המוצר</h1>
+  <p class="lead">זו הדרך השנייה. המס הוא עוד עלות ליצרן, ולכן ההיצע זז. מעכשיו יש שני מחירים: מה שהצרכן משלם, ומה שנשאר ליצרן.</p>
+  <div data-video="tax" data-label="מה מס עושה לשוק הפיצות"></div>
+  <div class="rule">
+    <h2>איך מוצאים איזה מחיר הוא של מי</h2>
+    <ol>
+      <li>מוצאים את המפגש של הביקוש עם ההיצע <strong>החדש</strong>. שם קוראים את הכמות {q1} ואת מחיר הצרכן {P1}.</li>
+      <li>הולכים משם בקו ישר אל ההיצע <strong>הישן</strong>. שם קוראים את מחיר היצרן {P2}.</li>
+    </ol>
+  </div>
+  <h2>עכשיו אתם</h2>
+  <div class="pair">
+    <figure class="board" data-board="tapTax"></figure>
+    <div data-tap="tapTax"></div>
+  </div>
+  <h2>הטבלה של המרצה</h2>
+  <p>המצב לפני המס מול המצב אחריו. מה קרה לכל שורה?</p>
+  <div data-rows="taxTable"></div>
+  <h2>לשנות את גובה המס</h2>
+  <div class="pair">
+    <figure class="board" data-board="taxSize"></figure>
+    <div data-live="taxSize"></div>
+  </div>
+  <p class="aside">הצבעים כאן הם הצבעים מהלוח, והם מתחלפים. בגרף המס הכחול הוא כסף של הממשלה. בגרף הלחם השחור הכחול הוא כסף של הצרכנים. לכן לא זוכרים צבע, אלא שואלים: מאיזה מחיר עד איזה מחיר?</p>
+  <details class="photo"><summary>צילומי הלוח המקוריים</summary><img loading="lazy" src="media/board-4.webp" alt="גרף המס על הלוח"><img loading="lazy" src="media/board-3.webp" alt="טבלת המס על הלוח"></details>
+</section>
+
+<section data-title="מי באמת משלם את המס" data-min="3">
+  <h1 tabindex="-1">מי באמת משלם את המס</h1>
+  <p class="lead">היצרן מנסה לגלגל את המס על הצרכן. כמה ממנו הוא יצליח לגלגל? זה תלוי בגמישות: כמה קל לצרכן לוותר על המוצר.</p>
+  <p>הקו של {P0} חותך את המלבן הכחול לשניים. החלק שמעל הקו הוא מה שהצרכן מוסיף. החלק שמתחת לקו הוא מה שהיצרן מפסיד.</p>
+  <p>אלה שלושת הגרפים מהלוח. לחצו על אחד כדי להגדיל אותו:</p>
+  <div data-live="burdenPick"></div>
+  <div class="pair">
+    <figure class="board" data-board="burden"></figure>
+    <div data-live="burden"></div>
+  </div>
+  <div data-choice="insulin"></div>
+  <div data-number="producerShare"></div>
+  <p class="source">בכיתה הוצג שבגמישות 1 המס מתחלק שווה בשווה. זה מה שצריך למבחן. במודל המלא זה תלוי גם בגמישות ההיצע, אבל הכיוון תמיד נכון: ביקוש קשיח יותר, חלק גדול יותר לצרכן.</p>
+  <details class="photo"><summary>צילום הלוח המקורי</summary><img loading="lazy" src="media/board-6.webp" alt="שלושה גרפים של חלוקת המס לפי גמישות"></details>
+</section>
+
+<section data-title="לחם שחור: שתי הדרכים יחד" data-min="5">
+  <h1 tabindex="-1">לחם שחור: שתי הדרכים יחד</h1>
+  <p class="lead">מחיר מקסימום לבדו משאיר מדפים ריקים. לכן הממשלה מוסיפה סובסידיה: תשלום ליצרן על כל יחידה, שמזיז את ההיצע ימינה עד שיש מספיק לחם.</p>
+  <div data-video="bread" data-label="מחיר מקסימום עם סובסידיה"></div>
+  <h2>אותם שני צעדים</h2>
+  <p>גם כאן מתחילים מהמפגש החדש, והולכים בקו ישר אל ההיצע הישן. ההבדל: במס יורדים, ובסובסידיה עולים.</p>
+  <div class="pair">
+    <figure class="board" data-board="tapBread"></figure>
+    <div data-tap="tapBread"></div>
+  </div>
+  <div data-choice="breadRevenue"></div>
+  <h2>הטבלה של המרצה</h2>
+  <div data-rows="breadTable"></div>
+  <h2>כמה סובסידיה צריך</h2>
+  <div class="pair">
+    <figure class="board" data-board="cap"></figure>
+    <div data-live="cap"></div>
+  </div>
+  <h2>מס מול סובסידיה</h2>
+  <div class="versus"><table>
+    <thead><tr><td></td><th scope="col">מס</th><th scope="col">סובסידיה</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ההיצע זז</th><td>שמאלה ולמעלה</td><td>ימינה ולמטה</td></tr>
+      <tr><th scope="row">מהמפגש החדש אל הישן</th><td>יורדים</td><td>עולים</td></tr>
+      <tr><th scope="row">סדר המחירים</th><td>{P1 &gt; P0 &gt; P2}</td><td>{P2 &gt; P0 &gt; P1}</td></tr>
+      <tr><th scope="row">הכסף של הממשלה</th><td>מקבלת {(P1 − P2) · q1}</td><td>משלמת {(P2 − P1) · q1}</td></tr>
+    </tbody>
+  </table></div>
+  <details class="photo"><summary>צילום הלוח המקורי</summary><img loading="lazy" src="media/board-2.webp" alt="גרף הלחם השחור והטבלה על הלוח"></details>
+</section>
+
+<section data-title="חזרה למבחן" data-min="5">
+  <h1 tabindex="-1">חזרה למבחן</h1>
+  <p class="lead">אלה המושגים מהלוח הראשון של המרצה. נסו להגדיר כל אחד בקול, ורק אז לחצו עליו.</p>
+  <div class="cards" data-live="cards"></div>
+  <details class="photo"><summary>צילום הלוח המקורי</summary><img loading="lazy" src="media/board-1.webp" alt="רשימת המושגים למבחן על הלוח"></details>
+  <h2>שש שאלות מעורבות</h2>
+  <p>המבחן אמריקאי. כדאי לשרטט גרף קטן על דף לפני שעונים.</p>
+  <div data-choice="x1"></div><div data-choice="x2"></div><div data-choice="x3"></div><div data-choice="x4"></div><div data-choice="x5"></div><div data-choice="x6"></div>
+  <h2>שאלה אחת שמחברת הכול</h2>
+  <p>הממשלה מטילה מס גבוה על סיגריות. הביקוש לסיגריות קשיח. מי ישלם את רוב המס? האם הממשלה תגבה הרבה? האם אנשים יעשנו הרבה פחות?</p>
+  <details><summary>לבדוק את התשובה</summary><p>הביקוש קשיח, ולכן הכמות יורדת מעט, והצרכנים נושאים ברוב המס. הממשלה גובה הרבה, כי היא גובה על כמעט אותה כמות. אבל מאותה סיבה אנשים לא יעשנו הרבה פחות. המס טוב בגיוס כסף, ופחות טוב בשינוי ההתנהגות.</p></details>
+  <div class="summary" data-live="summary" aria-live="polite"></div>
+  <h2>רשות: שלושה דברים שעלו בסוף השיעור</h2>
+  <details><summary>מע״מ הוא מס באחוזים</summary><div class="pair"><figure class="board" data-board="vat"></figure><div><p>במס קבוע, ההיצע זז במקביל. במס באחוזים, ככל שהמחיר גבוה יותר המס בשקלים גדול יותר, ולכן ההיצע <strong>מסתובב</strong>.</p><p>מע״מ מכביד יותר על מי שמרוויח מעט, כי כמעט כל ההכנסה שלו הולכת לקניות. לכן הוא מגדיל את אי השוויון.</p><p class="source">שחזור מהתמלול. השיפוע מוגזם כדי שיראו אותו.</p></div></div></details>
+  <details><summary>עובדים זרים</summary><p>כשנכנסים למשק עובדים לא מקצועיים, היצע העבודה הלא מקצועית גדל והשכר בה יורד. עובדים מקומיים לא מקצועיים נפגעים. השכר של העובדים המקצועיים עולה.</p></details>
+  <details><summary>כשל שוק והשפעות חיצוניות</summary><p>המודל עובד רק כשההנחות שלו מתקיימות. בחינוך הן לא: ההורה לא יודע בדיוק מה קורה בכיתה (מידע לא סימטרי), וגם מי שלא שילם נהנה מכך שאחרים למדו (השפעה חיצונית). זה כשל שוק, ולכן יש סיבה להתערב.</p></details>
+</section>
+
+</main>
+<script src="model.js"></script><script src="graph.js"></script><script src="cues.js"></script><script src="art.js"></script><script src="app.js"></script>
+</body>
+</html>
